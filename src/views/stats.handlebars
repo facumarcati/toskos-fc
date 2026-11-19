@@ -9,7 +9,12 @@
       Temporada {{selectedSeason}}
     {{/if}}
   </span>
-  <h1>Estadísticas</h1>
+  <div class="stats-title-actions">
+    <h1>Estadísticas</h1>
+    <button type="button" id="copyStats" class="btn-match-action btn-copy stats-copy-button" title="Copiar imagen" aria-label="Copiar imagen de la tabla de estadísticas">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M16 1H4C2.9 1 2 1.9 2 3v12h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+    </button>
+  </div>
 </div>
 
 <div class="matches-header">
@@ -68,7 +73,7 @@
 </div>
 
 <div class="stats-feedback" id="statsFeedback" hidden><span role="status" id="statsStatus"></span><button type="button" id="statsRetry" hidden>Reintentar</button></div>
-<div id="stats-table">
+<div id="stats-table" data-include-guests="{{#if includeGuests}}true{{else}}false{{/if}}">
   <div class="product-list-section">
     <div class="product-list-header">
       <span class="col-num">#</span>
@@ -159,3 +164,4 @@
 </div>
 
 <script src="/js/stats.js"></script>
+<script src="/js/statsCopy.js"></script>

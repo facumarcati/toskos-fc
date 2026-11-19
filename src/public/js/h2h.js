@@ -39,8 +39,8 @@ sortableHeaders.forEach((header) => {
   });
 });
 
-function renderH2HChart() {
-  const chart = document.getElementById("h2hChart");
+function renderH2HChart(chartId = "h2hChart") {
+  const chart = document.getElementById(chartId);
   if (!chart) return;
   const chartData = {
     mode: chart.dataset.mode,
@@ -50,7 +50,7 @@ function renderH2HChart() {
   };
 
   if (chartData && chartData.matches && chartData.matches.length) {
-    const canvas = document.getElementById("h2hChart");
+    const canvas = chart;
 
     if (canvas) {
       const ctx = canvas.getContext("2d");
@@ -59,6 +59,7 @@ function renderH2HChart() {
 
       const width = canvas.offsetWidth;
       const height = 180;
+      if (!width) return;
 
       canvas.width = width * ratio;
       canvas.height = height * ratio;
@@ -562,5 +563,11 @@ renderH2HChart();
     event.preventDefault();
     updateComparison();
   });
-  form.addEventListener("change", resetResults);
+  form.addEventListener("change", () => {
+    if (playerA.value && playerB.value) {
+      updateComparison();
+    } else {
+      resetResults();
+    }
+  });
 })();

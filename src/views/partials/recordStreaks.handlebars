@@ -1,0 +1,20 @@
+<section class="records-section record-streak-section record-streak-{{kind}}">
+  <h2 class="record-title">{{title}}</h2>
+  <div class="record-list">
+    {{#each entries}}
+    <a class="record-card record-card-link" href="/players/{{playerId}}?season={{../selectedSeason}}">
+      <span class="record-pos record-pos-{{add @index 1}}">{{add @index 1}}°</span>
+      <div class="record-info">
+        <span class="record-name">{{name}}{{#if ongoing}} <span class="record-streak-ongoing">En curso</span>{{/if}}</span>
+        <span class="record-meta">{{formatDate startDate}} → {{formatDate endDate}}</span>
+      </div>
+      <div class="record-score">
+        <span class="record-main">{{count}}</span>
+        <span class="record-meta">{{#if (eq count 1)}}{{../singular}}{{else}}{{../plural}}{{/if}}</span>
+      </div>
+    </a>
+    {{else}}
+    <div class="list-empty-state">Sin rachas para mostrar</div>
+    {{/each}}
+  </div>
+</section>

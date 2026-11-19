@@ -1,8 +1,15 @@
+@import url("/css/copyFeedback.css");
+
 /* Shared by the list and match detail; profile and H2H cards keep their layout. */
 .matches-list-card {
+  position: relative;
   border-color: var(--border-strong);
   box-shadow: none;
 }
+.matches-pagination { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 0; }
+.matches-pagination [data-matches-page-status] { color: var(--text-secondary); font-size: 12px; }
+.matches-pagination [data-matches-next][hidden] { display: none; }
+.matches-pagination:has([data-matches-page-status]:empty):not(:has([data-matches-next])) { display: none; }
 .matches-list-card:hover {
   box-shadow: none;
   border-color: rgba(255, 255, 255, 0.2);
@@ -87,6 +94,10 @@
 .matches-list-card .player-item.player-mvp::before {
   opacity: 1;
 }
+.matches-list-card .player-item:has(.mvp-badge):not(.player-mvp)::before {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.045), transparent 85%);
+  opacity: 1;
+}
 .matches-list-card .player-item-name {
   transition: color 0.25s ease;
 }
@@ -97,6 +108,10 @@
   cursor: progress;
 }
 .matches-list-card .player-item-name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 12px;
@@ -106,13 +121,27 @@
   gap: 8px;
 }
 .matches-list-card .mvp-badge {
+  align-items: center;
+  justify-content: center;
   gap: 3px;
+  margin-left: 0;
   padding-inline: 3px;
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: inherit;
+  line-height: inherit;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.matches-list-card .mvp-badge:not(.mvp-badge-leader) {
+  border: none;
+  background: none;
+  color: var(--text-primary-soft);
 }
 .matches-list-card .mvp-badge svg {
+  display: block;
   width: 12px;
   height: 12px;
+  align-self: center;
 }
 .matches-list-card .match-card-footer {
   padding: 12px 20px;

@@ -1,0 +1,62 @@
+{{#if groupStats}}
+<div class="h2h-result-wrapper">
+<div id="h2h-group-result-card" class="h2h-group-capture">
+<div class="h2h-result h2h-group-summary">
+  <p class="h2h-group-season">{{#if (eq selectedSeason 'all_time')}}Todas las temporadas · Amateur y profesional{{else if (eq selectedSeason 'all')}}Todas las temporadas · Profesionalismo{{else}}Temporada {{selectedSeason}}{{/if}}</p>
+  <p class="h2h-group-names">{{groupNames}}</p>
+  <div class="h2h-group-metrics">
+    <div class="h2h-duo-stat"><strong>{{groupStats.played}}</strong><span>PJ</span></div>
+    <div class="h2h-duo-stat"><strong style="color:var(--win)">{{groupStats.wins}}</strong><span>Victorias</span></div>
+    <div class="h2h-duo-stat"><strong style="color:var(--draw)">{{groupStats.draws}}</strong><span>Empates</span></div>
+    <div class="h2h-duo-stat"><strong style="color:var(--loss)">{{groupStats.losses}}</strong><span>Derrotas</span></div>
+    <div class="h2h-duo-stat"><strong style="color:var(--accent)">{{groupStats.winrate}}%</strong><span>Winrate</span></div>
+    <div class="h2h-duo-stat"><strong>{{groupStats.goalsFor}}</strong><span>GF</span></div>
+    <div class="h2h-duo-stat"><strong>{{groupStats.goalsAgainst}}</strong><span>GC</span></div>
+  </div>
+</div>
+{{#if groupStats.played}}
+<div class="h2h-list-section h2h-group-individuals" role="table" aria-label="Goles y asistencias del grupo">
+  <div class="h2h-list-header" role="row">
+    <span class="col-num" role="columnheader">#</span>
+    <span role="columnheader" aria-sort="none"><button type="button" data-group-sort="name">Jugador</button></span>
+    <span class="h2h-col-stat h2h-sort-active" role="columnheader" aria-sort="descending"><button type="button" data-group-sort="goals" aria-label="Ordenar por goles">G</button></span>
+    <span class="h2h-col-stat" role="columnheader" aria-sort="none"><button type="button" data-group-sort="assists" aria-label="Ordenar por asistencias">A</button></span>
+    <span class="h2h-col-stat" role="columnheader" aria-sort="none"><button type="button" data-group-sort="ga" aria-label="Ordenar por goles y asistencias">G+A</button></span>
+  </div>
+  {{#each groupStats.individuals}}
+  <div class="h2h-list-row stat-row" role="row" data-group-player data-name="{{name}}" data-goals="{{goals}}" data-assists="{{assists}}" data-ga="{{add goals assists}}"><span class="col-num" role="cell">{{add @index 1}}</span><span class="product-row-title" role="cell">{{name}}</span><span class="h2h-col-stat stat-cell cell-goals" role="cell">{{goals}}</span><span class="h2h-col-stat stat-cell cell-assists" role="cell">{{assists}}</span><span class="h2h-col-stat stat-cell cell-ga" role="cell">{{add goals assists}}</span></div>
+  {{/each}}
+</div>
+{{/if}}
+</div>
+<button type="button" class="btn-match-action btn-copy h2h-copy-btn" onclick="copyH2H('h2h-group-result-card')" title="Copiar imagen" aria-label="Copiar imagen del grupo">
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+    <path d="M16 1H4C2.9 1 2 1.9 2 3v12h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+  </svg>
+</button>
+</div>
+{{#if groupStats.played}}
+<div class="h2h-chart-card">
+  <div class="h2h-chart-header"><span>Evolución del grupo</span></div>
+  <canvas id="h2hGroupChart" height="180" role="img" aria-label="Balance acumulado de victorias y derrotas del grupo" data-mode="duo" data-matches="{{json groupStats.matches}}"></canvas>
+</div>
+<p class="section-label h2h-matches-title">Partidos juntos</p>
+<div class="h2h-matches-list">
+  {{#each groupStats.matches}}
+  <a href="/matches/{{_id}}" class="h2h-match-link">
+    <div class="match-card match-card-compact">
+      <div class="match-scoreboard {{#if (gt teamA teamB)}}scoreboard-win-a{{else if (gt teamB teamA)}}scoreboard-win-b{{else}}scoreboard-draw{{/if}}">
+        <div class="match-team"><span class="match-team-label">Equipo</span><span class="match-team-name">Blanco</span>{{#if (eq teamOfA 'A')}}<span class="h2h-team-players"><span class="h2h-team-player">{{../groupNames}}</span></span>{{/if}}</div>
+        <div class="match-score"><div class="match-date">{{formatDate date}}</div><span class="match-score-number">{{teamA}} — {{teamB}}</span><span class="match-score-meta">{{venue}}</span></div>
+        <div class="match-team match-team-right"><span class="match-team-label">Equipo</span><span class="match-team-name">Negro</span>{{#if (eq teamOfA 'B')}}<span class="h2h-team-players"><span class="h2h-team-player">{{../groupNames}}</span></span>{{/if}}</div>
+      </div>
+    </div>
+  </a>
+  {{/each}}
+</div>
+{{else}}
+<div class="list-empty-state">No jugaron todos en el mismo equipo en esta temporada.</div>
+{{/if}}
+{{else}}
+<div class="list-empty-state">Seleccioná dos o más jugadores para ver sus partidos en el mismo equipo</div>
+{{/if}}

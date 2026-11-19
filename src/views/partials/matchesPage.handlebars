@@ -1,0 +1,22 @@
+<div data-matches-batch>
+{{#each matches}}
+{{#if monthHeading}}
+<div class="matches-month-heading" data-month-heading="{{monthHeading.label}}">
+  <h2>{{monthHeading.label}}</h2>
+  <span>{{monthHeading.count}} {{#if (eq monthHeading.count 1)}}partido{{else}}partidos{{/if}}</span>
+</div>
+{{/if}}
+{{> matchCard this selectedSeason=../selectedSeason}}
+{{else}}
+<div class="list-empty-state" style="text-align:center; padding:80px 20px">
+  <p>No hay partidos todavía</p>
+  <a href="/matches/new" class="btn-yellow matches-create" style="margin-top:24px; display:inline-flex; width:auto; padding:11px 31px"><span aria-hidden="true">+</span> Nuevo partido</a>
+</div>
+{{/each}}
+</div>
+<div class="matches-pagination" data-matches-pagination>
+{{#if nextPageUrl}}
+  <a href="{{nextPageUrl}}" class="btn btn-secondary" data-matches-next>Cargar más partidos</a>
+{{/if}}
+  <span role="status" data-matches-page-status></span>
+</div>

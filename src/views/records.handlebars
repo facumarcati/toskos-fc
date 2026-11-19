@@ -27,7 +27,7 @@
   </form>
 </div>
 
-<div class="records-tabs">
+<div class="records-tabs records-navigation" role="group" aria-label="Categorías de récords">
   <button class="records-tab active" data-category="individual">
     Individuales
   </button>
@@ -124,6 +124,10 @@
   </div>
 
   <div class="records-category" data-category="players">
+    <div class="record-streaks-grid">
+      {{> recordStreaks entries=topWinningStreaks title="Mayor racha de victorias" kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason}}
+      {{> recordStreaks entries=topLosingStreaks title="Mayor racha de derrotas" kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason}}
+    </div>
     {{#if topOwnGoals.length}}
       <div class="records-section">
         <h2 class="record-title">Goles en contra</h2>

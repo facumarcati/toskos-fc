@@ -30,3 +30,18 @@
 .stats-feedback { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 12px; color: var(--text-secondary); }
 .stats-feedback[hidden] { display: none; }
 .stats-feedback button { border: 0; background: transparent; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.stats-title-actions { display: flex; align-items: center; gap: 12px; }
+.stats-copy-button { flex-shrink: 0; }
+.stats-copy-button:disabled { opacity: .6; cursor: progress; }
+.stats-copy-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.stats-copy-snapshot { position: fixed; left: -100000px; top: 0; width: 960px; padding: 24px; background: var(--bg-base); color: var(--text-primary); }
+.stats-copy-heading { margin-bottom: 20px; }
+.stats-copy-heading h2 { font-family: var(--font-display); font-size: 26px; margin-bottom: 6px; }
+.stats-copy-heading p { color: var(--text-secondary); font-size: 12px; }
+.stats-copy-snapshot .product-list-header,
+.stats-copy-snapshot .product-row { grid-template-columns: 32px minmax(0,1fr) repeat(7,56px); gap: 8px; padding-inline: 18px; }
+.stats-copy-snapshot .ga-column { display: inline; }
+.stats-copy-snapshot .stats-player-title { display: flex; align-items: center; gap: 8px; }
+.stats-copy-snapshot .stats-player-name { white-space: normal; overflow-wrap: anywhere; }
+.stats-copy-snapshot .product-row-title, .stats-copy-snapshot .stat-cell { font-size: 14px; }
+.stats-copy-snapshot .player-titles { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); font-family: var(--font-body); font-size: 10px; font-weight: 600; white-space: nowrap; }

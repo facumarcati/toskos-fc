@@ -27,6 +27,7 @@
       ? focused.matches("select[data-matches-filter]") ? `select[name="${focused.name}"]` : focused.closest(".btn-order") ? ".btn-order" : null
       : null;
     content.setAttribute("aria-busy", "true");
+    document.dispatchEvent(new Event("matches:loading"));
     message("Actualizando partidos…");
     const timeout = setTimeout(() => controller.abort(new Error("Request timed out")), 15000);
     try {
@@ -37,6 +38,7 @@
       const next = page.getElementById("matchesContent");
       if (!next) throw new Error("Matches content missing");
       content.replaceChildren(...next.childNodes);
+      document.dispatchEvent(new Event("matches:updated"));
       window.initMatchesOverview?.();
       // Keep the URL aligned when the server clears an unavailable month or venue.
       ["venue", "month"].forEach((name) => {
@@ -51,7 +53,10 @@
       }
       message("");
     } catch {
-      if (request === controller) message("No se pudieron actualizar los partidos. Intentá de nuevo.", true);
+      if (request === controller) {
+        message("No se pudieron actualizar los partidos. Intentá de nuevo.", true);
+        document.dispatchEvent(new Event("matches:updated"));
+      }
     } finally {
       clearTimeout(timeout);
       if (request === controller) {

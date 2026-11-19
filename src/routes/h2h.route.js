@@ -2,6 +2,7 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import Match from "../models/match.model.js";
 import Player from "../models/player.model.js";
+import { summarizeGroup } from "../services/h2hGroup.js";
 
 const router = Router();
 
@@ -50,6 +51,30 @@ router.get("/", async (req, res) => {
     view = "compare",
     recordsCategory = "h2h",
   } = req.query;
+
+  if (view === "group") {
+    const requested = [...new Set([].concat(req.query.groupPlayers || []))];
+    const selectedGroup = players.filter((p) => requested.includes(String(p._id)));
+    let groupStats = null;
+    if (selectedGroup.length >= 2) {
+      const filter = {
+        "players.player": { $all: selectedGroup.map((p) => p._id) },
+        matchType: { $ne: "friendly" },
+      };
+      const dateFilter = buildSeasonFilter(season);
+      if (dateFilter) filter.date = dateFilter;
+      groupStats = summarizeGroup(await Match.find(filter).lean(), selectedGroup);
+    }
+    const data = {
+      players, view, selectedSeason: season, mode,
+      selectedGroup: selectedGroup.map((p) => ({ id: String(p._id), name: p.name })),
+      groupNames: selectedGroup.map((p) => p.name).join(" · "), groupStats,
+    };
+    if (req.get("X-Requested-With") === "XMLHttpRequest") {
+      return res.render("partials/h2hGroupResults", { ...data, layout: false });
+    }
+    return res.render("h2h", data);
+  }
 
   if (view === "history") {
     if (!player) {

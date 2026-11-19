@@ -54,37 +54,7 @@
 <script src="/js/auth.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="/js/matchMvp.js"></script>
-<script>
-async function copyMatch(matchId) {
-  const element = document.getElementById(`match-${matchId}`);
-
-  const footer = element.querySelector(".match-card-footer");
-  footer.style.display = "none";
-
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true
-  });
-
-  footer.style.display = "flex";
-
-  canvas.toBlob(async (blob) => {
-    try {
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          "image/png": blob
-        })
-      ]);
-
-      showToast("✓ Imagen copiada", "success");
-    } catch (err) {
-      console.error(err);
-
-      showToast("No se pudo copiar la imagen", "error");
-    }
-  });
-}
-</script>
+<script src="/js/matchCopy.js"></script>
 <script>
 function toggleGoalTimeline(btn) {
   const wrapper = btn.nextElementSibling;

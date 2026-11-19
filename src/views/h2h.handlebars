@@ -2,7 +2,7 @@
 <div class="h2h-page">
 <div class="page-header">
   <span class="eyebrow">Estadísticas</span>
-  <h1>Enfrentamientos</h1>
+  <h1>Enfrentamientos y duplas</h1>
 </div>
 
 <div class="records-tabs h2h-navigation" aria-label="Secciones de enfrentamientos">
@@ -20,6 +20,7 @@
   >
     Historial de jugador
   </button>
+  <button type="button" class="records-tab {{#if (eq view 'group')}}active{{/if}}" data-tab="group">Grupo de jugadores</button>
   <a
     type="button"
     href="/h2h?view=records&season={{selectedSeason}}"
@@ -36,7 +37,6 @@
   {{/unless}}
 >
   <div class="h2h-filters h2h-selection-card">
-    <div class="h2h-selection-intro"><p>Dos jugadores, un historial.</p></div>
     <form method="GET" action="/h2h" class="h2h-form" id="h2h-compare-form">
       <input type="hidden" name="view" value="compare" />
       <div class="h2h-selects">
@@ -108,6 +108,7 @@
   {{#if stats}}
   <div class="h2h-result-wrapper">
     <div class="h2h-result" id="h2h-result-card">
+      <p class="h2h-group-season">{{#if (eq selectedSeason 'all_time')}}Todas las temporadas · Amateur y profesional{{else if (eq selectedSeason 'all')}}Todas las temporadas · Profesionalismo{{else}}Temporada {{selectedSeason}}{{/if}}</p>
       {{#if (eq mode "vs")}}
       <div class="h2h-scoreboard">
         <div class="h2h-player {{#if (gt stats.winsA stats.winsB)}}h2h-player-winner{{/if}}">
@@ -290,6 +291,8 @@
   {{/if}}
   </div>
 </div>
+
+{{> h2hGroup}}
 
 <div
   id="history-section"
@@ -607,17 +610,25 @@
       compareSection.style.display = target === "compare" ? "block" : "none";
       historySection.style.display = target === "history" ? "block" : "none";
       recordsSection.style.display = "none";
+      document.getElementById("group-section").style.display = target === "group" ? "block" : "none";
+      if (target === "group") window.dispatchEvent(new Event("h2h:group-visible"));
     });
   });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-async function copyH2H() {
-  const element = document.getElementById("h2h-result-card");
+async function copyH2H(cardId = "h2h-result-card") {
+  const element = document.getElementById(cardId);
+  const backgroundColor = getComputedStyle(document.body).backgroundColor;
 
   const canvas = await html2canvas(element, {
     scale: 2,
-    useCORS: true
+    useCORS: true,
+    backgroundColor,
+    onclone: (clonedDocument) => {
+      clonedDocument.documentElement.style.backgroundColor = backgroundColor;
+      clonedDocument.body.style.backgroundColor = backgroundColor;
+    }
   });
 
   canvas.toBlob(async (blob) => {
@@ -640,3 +651,4 @@ async function copyH2H() {
 </div>
 <script src="/js/h2hSelectors.js"></script>
 <script src="/js/h2h.js"></script>
+<script src="/js/h2hGroup.js"></script>

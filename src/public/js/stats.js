@@ -9,6 +9,7 @@
   const feedback = document.getElementById("statsFeedback");
   const status = document.getElementById("statsStatus");
   const retry = document.getElementById("statsRetry");
+  const copyButton = document.getElementById("copyStats");
   let request;
   let animation;
   let retryRequest;
@@ -26,6 +27,7 @@
     request = controller;
     retryRequest = { url, pushHistory };
     table.setAttribute("aria-busy", "true");
+    if (copyButton) copyButton.disabled = true;
     message("");
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -41,6 +43,7 @@
       const nextLabel = page.getElementById("statsSeasonLabel");
       if (!nextTable || !nextLabel) throw new Error("Stats content missing");
       table.replaceChildren(...nextTable.childNodes);
+      table.dataset.includeGuests = nextTable.dataset.includeGuests;
       label.textContent = nextLabel.textContent;
       season.value = page.querySelector('select[name="season"]').value;
       guests.checked = page.getElementById("toggleGuests").checked;
@@ -61,6 +64,7 @@
       if (request === controller) {
         request = null;
         table.removeAttribute("aria-busy");
+        if (copyButton) copyButton.disabled = copyButton.dataset.copying === "true";
       }
     }
   }

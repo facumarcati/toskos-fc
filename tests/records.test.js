@@ -57,8 +57,8 @@ test("records group reads, retain MVP ties and fetch all MVP names in one query"
     assert.equal(pipelines.length, 2);
     assert.equal(Match.find.mock.callCount(), 1);
     assert.equal(Player.find.mock.callCount(), 1);
-    assert.equal(selectedVotes, "mvpVotes.voted");
-    assert.equal(selectedNames, "name");
+    assert.equal(selectedVotes, "mvpVotes.voted date teamA teamB players.player players.team players.ownGoalScorer");
+    assert.equal(selectedNames, "name guest");
     assert.deepEqual(nameFilter, { _id: { $in: ids } });
     assert.deepEqual(result.topMVPs, [
       { name: "Facu", mvps: 2 },

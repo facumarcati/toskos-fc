@@ -44,7 +44,12 @@
   <section class="awards-season" id="awards-season-{{this.season}}" role="tabpanel"
     aria-labelledby="awards-tab-{{this.season}}" tabindex="0" {{#unless this.isSelected}}hidden{{/unless}}>
     <div class="awards-season-heading">
-      <h2>Temporada {{this.season}}</h2>
+      <div class="awards-season-title">
+        <h2>Temporada {{this.season}}</h2>
+        <button type="button" class="awards-copy" data-copy-awards data-html2canvas-ignore="true" aria-label="Copiar imagen de los podios de {{this.season}}" title="Copiar imagen">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M16 1H4C2.9 1 2 1.9 2 3v12h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+        </button>
+      </div>
       <span class="awards-status {{#if this.isLive}}awards-status--live{{/if}}">{{#if this.isLive}}Podio provisional{{else}}Resultados finales{{/if}}</span>
     </div>
     <div class="awards-categories">
@@ -84,3 +89,4 @@
   {{> trophyLeaderboard}}
 </aside>
 <script src="/js/trophies.js"></script>
+<script src="/js/trophyCopy.js"></script>

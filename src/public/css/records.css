@@ -1,3 +1,14 @@
+.records-navigation { gap: 6px; margin-bottom: 28px; }
+.records-navigation .records-tab { padding: 14px 20px; }
+@media (max-width: 640px) {
+  .records-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .records-navigation .records-tab { min-width: 0; min-height: 44px; padding: 12px 10px; font-size: 11px; letter-spacing: .06em; line-height: 1.4; white-space: normal; text-align: center; }
+  .records-navigation .records-tab:last-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .records-navigation .records-tab { transition: none; }
+}
+
 .record-card[hidden] {
   display: none;
 }
@@ -54,4 +65,18 @@
   .records-toggle::after {
     transition: none;
   }
+}
+.record-streaks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 32px; }
+.record-streaks-grid .records-section { min-width: 0; margin-bottom: 12px; }
+.record-streak-section .record-card { min-height: 82px; padding: 14px 18px; gap: 12px; }
+.record-streak-section .record-info { min-width: 0; }
+.record-streak-section .record-name { overflow-wrap: anywhere; }
+.record-streak-section .record-info .record-meta { font-size: 11px; line-height: 1.5; }
+.record-streak-section .record-score { flex-shrink: 0; }
+.record-streak-section .record-score .record-meta { font-size: 10px; }
+.record-streak-wins .record-main { color: var(--win); font-size: 22px; }
+.record-streak-losses .record-main { color: var(--loss); font-size: 22px; }
+.record-streak-ongoing { display: inline-block; margin-left: 5px; color: var(--accent); font-size: 10px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 900px) {
+  .record-streaks-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }

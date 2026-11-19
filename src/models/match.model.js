@@ -58,6 +58,7 @@ const matchSchema = new mongoose.Schema({
   ],
 });
 
+matchSchema.index({ date: -1, _id: -1 });
 matchSchema.index({ submissionId: 1 }, {
   unique: true,
   partialFilterExpression: { submissionId: { $type: "string" } },

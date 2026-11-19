@@ -1,4 +1,7 @@
+@import url("/css/copyFeedback.css");
+
 .awards-symbols { position: absolute; overflow: hidden; pointer-events: none; }
+.awards-season { position: relative; }
 .awards-header { margin-bottom: 26px; }
 .awards-header h1 { font-size: clamp(28px, 3.3vw, 38px); }
 .awards-header p { margin-top: 12px; color: var(--text-secondary); font-size: 12px; }
@@ -20,6 +23,16 @@
 
 .awards-season-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .awards-season-heading h2 { font-size: 19px; }
+.awards-season-heading { flex-wrap: wrap; }
+.awards-season-title { display: flex; align-items: center; gap: 10px; }
+.awards-copy { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; padding: 0; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary-soft); cursor: pointer; transition: background-color .18s ease, color .18s ease; }
+.awards-copy:hover { background: var(--bg-hover); color: var(--accent); }
+.awards-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.awards-copy:disabled { cursor: progress; }
+.awards-copy[data-state="copied"] { color: var(--accent); }
+@media (max-width: 720px) {
+  .awards-copy { width: 44px; height: 44px; }
+}
 .awards-status { font-size: 10px; color: var(--text-secondary); }
 .awards-status--live { color: #d6bb6b; }
 .awards-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -49,8 +62,7 @@
 
 .awards-sidebar { max-height: none; overflow: visible; }
 .awards-ranking { padding: 18px 12px; border: 1px solid var(--border); border-radius: 14px; background: #15181d; box-shadow: var(--shadow-card); }
-.awards-ranking-eyebrow { color: #bba461; font-size: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; }
-.awards-ranking .trophy-leaderboard-title { color: var(--text-primary-soft); font-size: 15px; margin: 8px 0 12px; letter-spacing: 0; text-transform: none; }
+.awards-ranking .trophy-leaderboard-title { color: var(--text-primary-soft); font-size: 15px; margin: 0 0 12px; letter-spacing: 0; text-transform: none; }
 .awards-ranking .trophy-toggle-checkbox { margin: 0 0 18px; font-size: 10px; }
 .awards-ranking .trophy-table { border: 0; border-radius: 0; }
 .awards-ranking .trophy-table-header, .awards-ranking .trophy-table-row { grid-template-columns: 18px minmax(0, 1fr) 36px; gap: 6px; padding: 10px 6px; }

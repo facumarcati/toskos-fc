@@ -1,0 +1,29 @@
+<section id="group-section" {{#unless (eq view 'group')}}style="display:none;"{{/unless}}>
+  <form id="h2h-group-form" action="/h2h" method="GET" class="h2h-group-filters">
+    <input type="hidden" name="view" value="group">
+    <div class="h2h-group-controls">
+      <div><label for="h2h-group-add" class="section-label-h2h">Jugadores</label>
+        <select id="h2h-group-add" class="season-filter-select">
+          <option value="">Agregar jugador</option>
+          {{#each players}}<option value="{{_id}}">{{name}}</option>{{/each}}
+        </select>
+      </div>
+      <div><label for="h2h-group-season" class="section-label-h2h">Temporada</label>
+        <select id="h2h-group-season" name="season" class="season-filter-select">
+          <option value="all_time" {{#if (eq selectedSeason 'all_time')}}selected{{/if}}>TODAS (AMAT + PROF)</option>
+          <option value="all" {{#if (eq selectedSeason 'all')}}selected{{/if}}>TODAS (PROFESIONALISMO)</option>
+          <option value="2026" {{#if (eq selectedSeason '2026')}}selected{{/if}}>2026</option>
+          <option value="2025" {{#if (eq selectedSeason '2025')}}selected{{/if}}>2025</option>
+          <option value="2024" {{#if (eq selectedSeason '2024')}}selected{{/if}}>2024</option>
+          <option value="2021" {{#if (eq selectedSeason '2021')}}selected{{/if}}>2021</option>
+        </select>
+      </div>
+      <button type="button" id="h2h-group-clear" class="btn btn-secondary">Limpiar</button>
+    </div>
+    <div id="h2h-group-selected" class="h2h-group-selected" aria-label="Jugadores seleccionados" {{#unless selectedGroup.length}}hidden{{/unless}}>
+      {{#each selectedGroup}}<input type="hidden" name="groupPlayers" value="{{id}}" data-name="{{name}}">{{/each}}
+    </div>
+  </form>
+  <p id="h2h-group-status" class="h2h-compare-status" role="status" hidden></p>
+  <div id="h2h-group-results">{{> h2hGroupResults}}</div>
+</section>

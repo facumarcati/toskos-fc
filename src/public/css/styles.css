@@ -2132,9 +2132,9 @@ a {
   align-items: center;
   justify-content: center;
   padding: 14px 24px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg-raised);
+  background: var(--bg-surface);
   color: var(--text-secondary);
   font-family: var(--font-display);
   font-size: 12px;
@@ -2144,24 +2144,14 @@ a {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.15s ease;
-}
-
-.records-tab:hover {
-  background: var(--surface-hover);
-  color: var(--text);
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
 }
 
 .records-tab.active {
   background: var(--accent);
   color: #111;
   border-color: transparent;
-  box-shadow: 0 4px 24px rgba(245, 197, 24, 0.35);
+  box-shadow: none;
 }
 
 .records-tab.active:hover {
@@ -2169,9 +2159,13 @@ a {
 }
 
 .records-tab:hover:not(.active) {
-  background: var(--accent-dim);
-  color: var(--accent);
-  border-color: rgba(245, 197, 24, 0.25);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.records-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .records-category {

@@ -3,6 +3,7 @@ import { io } from "../app.js";
 import { getMatchMVP, getMatchVoteSummary } from "../services/mvp.service.js";
 import { invalidateClubSummary } from "../services/clubSummary.service.js";
 import { addMatchMonthHeadings } from "../services/matchMonths.js";
+import { loadMatchList } from "../services/matchList.js";
 import { parseMatchSubmission, createMatchOnce } from "../services/matchSubmission.js";
 import Match from "../models/match.model.js";
 import Player from "../models/player.model.js";
@@ -33,53 +34,8 @@ router.get("/", async (req, res) => {
 
   const user = req.session.user || null;
 
-  let filter = {};
-
-  const validSeasons = ["2021", "2024", "2025", "2026"];
-
-  if (season && season !== "all" && validSeasons.includes(season)) {
-    const start = new Date(`${season}-01-01`);
-    const end = new Date(`${Number(season) + 1}-01-01`);
-
-    filter.date = {
-      $gte: start,
-      $lt: end,
-    };
-  }
-
-  const monthRows = await Match.aggregate([
-    { $match: filter },
-    { $group: { _id: { $month: { date: "$date", timezone: "America/Argentina/Buenos_Aires" } } } },
-    { $sort: { _id: 1 } },
-  ]);
-  const months = monthRows.filter((row) => row._id >= 1 && row._id <= 12).map((row) => ({
-    value: String(row._id),
-    label: new Intl.DateTimeFormat("es-AR", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, row._id - 1, 15))),
-  }));
-  const selectedMonth = months.some((item) => item.value === month) ? month : "";
-  if (selectedMonth) {
-    if (validSeasons.includes(season)) {
-      filter.date = {
-        $gte: new Date(Date.UTC(Number(season), Number(selectedMonth) - 1, 1, 3)),
-        $lt: new Date(Date.UTC(Number(season), Number(selectedMonth), 1, 3)),
-      };
-    } else {
-      filter.$expr = { $eq: [{ $month: { date: "$date", timezone: "America/Argentina/Buenos_Aires" } }, Number(selectedMonth)] };
-    }
-  }
-
-  const venues = await Match.distinct("venue", filter).then((v) =>
-    v.filter(Boolean).sort(),
-  );
-
-  const selectedVenue = venues.includes(venue) ? venue : "";
-  if (selectedVenue) filter.venue = selectedVenue;
-
-  const matchesRaw = await Match.find(filter)
-    .populate("players.player")
-    .populate("players.ownGoalScorer")
-    .sort({ date: order === "asc" ? 1 : -1 })
-    .lean();
+  const { matchesRaw, months, venues, selectedMonth, selectedVenue, totals, monthTotals, nextPageUrl } =
+    await loadMatchList(Match, { season, order, venue, month, page: req.query.page });
 
   const matches = matchesRaw.map((match) => {
     const voteCountByPlayer = {};
@@ -119,27 +75,18 @@ router.get("/", async (req, res) => {
     };
   });
 
-  const winsA = matches.filter((m) => m.teamA > m.teamB).length;
-  const winsB = matches.filter((m) => m.teamB > m.teamA).length;
-  const draws = matches.filter((m) => m.teamA === m.teamB).length;
-
-  const goalsA = matches.reduce((acc, m) => acc + m.teamA, 0);
-  const goalsB = matches.reduce((acc, m) => acc + m.teamB, 0);
-
-  res.render("matches", {
-    matches: addMatchMonthHeadings(matches),
+  const appendPage = req.get("X-Matches-Page") === "1";
+  res.render(appendPage ? "partials/matchesPage" : "matches", {
+    ...(appendPage || req.get("X-Requested-With") === "XMLHttpRequest" ? { layout: false } : {}),
+    matches: addMatchMonthHeadings(matches, monthTotals),
+    nextPageUrl,
+    ...totals,
     selectedSeason: season || "all",
-    matchCount: matches.length,
     selectedOrder: order,
     selectedVenue,
     selectedMonth,
     months,
     venues,
-    winsA,
-    winsB,
-    draws,
-    goalsA,
-    goalsB,
     user,
     isAdmin: req.session?.role === "admin",
   });

@@ -99,55 +99,13 @@
   </div>
 </div>
 
-{{#each matches}}
-{{#if this.monthHeading}}
-<div class="matches-month-heading">
-  <h2>{{this.monthHeading.label}}</h2>
-  <span>{{this.monthHeading.count}} {{#if (eq this.monthHeading.count 1)}}partido{{else}}partidos{{/if}}</span>
-</div>
-{{/if}}
-{{> matchCard this selectedSeason=../selectedSeason}}
-{{else}}
-<div class="list-empty-state" style="text-align:center; padding:80px 20px">
-  <p>No hay partidos todavía</p>
-  <a href="/matches/new" class="btn-yellow matches-create" style="margin-top:24px; display:inline-flex; width:auto; padding:11px 31px"><span aria-hidden="true">+</span> Nuevo partido</a>
-</div>
-{{/each}}
+<div id="matchesList">{{> matchesPage}}</div>
 
 </div>
 <script src="/js/auth.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="/js/matchesOverview.js"></script>
 <script src="/js/matchesFilters.js"></script>
+<script src="/js/matchesPagination.js"></script>
 <script src="/js/matchMvp.js"></script>
-<script>
-async function copyMatch(matchId) {
-  const element = document.getElementById(`match-${matchId}`);
-
-  const footer = element.querySelector(".match-card-footer");
-  footer.style.display = "none";
-
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true
-  });
-
-  footer.style.display = "flex";
-
-  canvas.toBlob(async (blob) => {
-    try {
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          "image/png": blob
-        })
-      ]);
-
-      showToast("✓ Imagen copiada", "success");
-    } catch (err) {
-      console.error(err);
-
-      showToast("No se pudo copiar la imagen", "error");
-    }
-  });
-}
-</script>
+<script src="/js/matchCopy.js"></script>

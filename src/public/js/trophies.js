@@ -1,6 +1,12 @@
 document.addEventListener("DOMContentLoaded", () => {
   const checkboxes = document.querySelectorAll(".js-trophy-toggle");
   const rowContainers = document.querySelectorAll(".js-trophy-table-rows");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const animations = new WeakMap();
+  let request;
+  let confirmed = Boolean(checkboxes[0]?.checked);
+  const cache = new Map();
+  if (rowContainers[0]) cache.set(confirmed, rowContainers[0].innerHTML);
 
   function escapeHtml(str) {
     const div = document.createElement("div");
@@ -26,16 +32,50 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function updateLeaderboard(includeCurrent) {
+    request?.abort();
+    const controller = new AbortController();
+    request = controller;
+    rowContainers.forEach((el) => {
+      animations.get(el)?.cancel();
+      el.setAttribute("aria-busy", "true");
+    });
     try {
-      const res = await fetch(
-        `/trophies/leaderboard?includeCurrent=${includeCurrent ? "1" : "0"}`,
-      );
-      if (!res.ok) throw new Error("Error al obtener leaderboard");
-      const data = await res.json();
-      const html = renderRows(data.leaderboard);
-      rowContainers.forEach((el) => (el.innerHTML = html));
+      let html = cache.get(includeCurrent);
+      if (html === undefined) {
+        const res = await fetch(
+          `/trophies/leaderboard?includeCurrent=${includeCurrent ? "1" : "0"}`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) throw new Error("Error al obtener leaderboard");
+        const data = await res.json();
+        if (controller.signal.aborted) return;
+        html = renderRows(data.leaderboard);
+        cache.set(includeCurrent, html);
+      }
+      if (request !== controller) return;
+      rowContainers.forEach((el) => {
+        el.innerHTML = html;
+        if (!reducedMotion.matches && el.offsetWidth > 0) {
+          animations.set(el, el.animate([
+            { opacity: 0, transform: "translateY(4px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ], { duration: 220, easing: "ease-out" }));
+        }
+      });
+      confirmed = includeCurrent;
+      const url = new URL(window.location.href);
+      if (includeCurrent) url.searchParams.set("includeCurrent", "1");
+      else url.searchParams.delete("includeCurrent");
+      window.history.replaceState(null, "", url);
     } catch (err) {
-      console.error(err);
+      if (controller.signal.aborted) return;
+      checkboxes.forEach((cb) => { cb.checked = confirmed; });
+      window.showToast?.("No se pudo actualizar el ranking. Intentá de nuevo.", "error");
+    } finally {
+      if (request === controller) {
+        request = null;
+        rowContainers.forEach((el) => el.removeAttribute("aria-busy"));
+      }
     }
   }
 

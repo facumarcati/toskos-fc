@@ -1,0 +1,33 @@
+.match-copy-feedback {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: rgba(16, 19, 23, 0.78);
+  pointer-events: none;
+  animation: match-copy-appear 160ms ease-out;
+  transition: opacity 180ms ease;
+}
+.match-copy-indicator { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--accent); }
+.match-copy-indicator svg { width: 64px; height: 64px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.match-copy-indicator span { color: var(--text-primary); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+.match-copy-ring { transform-origin: center; stroke-dasharray: 45 119; animation: match-copy-spin 900ms linear infinite; }
+.match-copy-feedback[data-state="copying"] .match-copy-ring { will-change: transform; }
+.match-copy-check { stroke-dasharray: 40; stroke-dashoffset: 40; opacity: 0; }
+.match-copy-feedback[data-state="copied"] .match-copy-ring { animation: match-copy-circle 260ms ease-out both; transform: rotate(-90deg); }
+.match-copy-feedback[data-state="copied"] .match-copy-check { opacity: 1; animation: match-copy-tick 240ms 200ms ease-out both; }
+.match-copy-feedback[data-state="leaving"] { opacity: 0; }
+.match-copy-feedback[data-state="leaving"] .match-copy-ring { animation: none; stroke-dasharray: 164; }
+.match-copy-feedback[data-state="leaving"] .match-copy-check { opacity: 1; stroke-dashoffset: 0; }
+@keyframes match-copy-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes match-copy-spin { to { transform: rotate(360deg); } }
+@keyframes match-copy-circle { from { stroke-dasharray: 164; stroke-dashoffset: 164; } to { stroke-dasharray: 164; stroke-dashoffset: 0; } }
+@keyframes match-copy-tick { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .match-copy-feedback, .match-copy-ring, .match-copy-feedback[data-state="copied"] .match-copy-ring, .match-copy-feedback[data-state="copied"] .match-copy-check { animation: none; transition: none; }
+  .match-copy-feedback[data-state="copied"] .match-copy-ring { stroke-dasharray: 164; stroke-dashoffset: 0; }
+  .match-copy-feedback[data-state="copied"] .match-copy-check { stroke-dashoffset: 0; }
+}

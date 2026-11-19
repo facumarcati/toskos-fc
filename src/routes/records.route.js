@@ -2,6 +2,7 @@ import { Router } from "express";
 import { getMatchMVP } from "../services/mvp.service.js";
 import Match from "../models/match.model.js";
 import Player from "../models/player.model.js";
+import { getRecordStreaks } from "../services/recordStreaks.js";
 
 const router = Router();
 
@@ -234,7 +235,7 @@ router.get("/", async (req, res) => {
         },
       },
     ]),
-    Match.find(matchFilter).select("mvpVotes.voted").lean(),
+    Match.find(matchFilter).select("mvpVotes.voted date teamA teamB players.player players.team players.ownGoalScorer").lean(),
   ]);
 
   const { topGoleadas, topGoals, bottomGoals, topOwnGoals } = matchRecords;
@@ -275,9 +276,15 @@ router.get("/", async (req, res) => {
   }
 
   const rankedMVPs = Object.entries(mvpCount).sort((a, b) => b[1] - a[1]);
-  const mvpPlayers = rankedMVPs.length
-    ? await Player.find({ _id: { $in: rankedMVPs.map(([id]) => id) } })
-        .select("name")
+  const recordPlayerIds = [...new Set([
+    ...rankedMVPs.map(([id]) => id),
+    ...matchesForMVP.flatMap((match) => (match.players || [])
+      .filter((entry) => entry.player && !entry.ownGoalScorer)
+      .map((entry) => String(entry.player))),
+  ])];
+  const mvpPlayers = recordPlayerIds.length
+    ? await Player.find({ _id: { $in: recordPlayerIds } })
+        .select("name guest")
         .lean()
     : [];
   const namesById = new Map(
@@ -287,6 +294,10 @@ router.get("/", async (req, res) => {
     name: namesById.get(id) || "Desconocido",
     mvps: count,
   }));
+  const currentSeason = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  const streakRecords = getRecordStreaks(matchesForMVP, mvpPlayers, {
+    showOngoing: season === "all" || season === currentSeason,
+  });
 
   const bestGoalsPerMatch = [...offensiveEfficiency]
     .sort((a, b) => b.goalsPerMatch - a.goalsPerMatch)
@@ -316,6 +327,7 @@ router.get("/", async (req, res) => {
     .slice(0, 3);
 
   res.render("records", {
+    ...streakRecords,
     topScorers,
     topAssists,
     topGAndA,
