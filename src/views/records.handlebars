@@ -7,6 +7,7 @@
 
 <div class="matches-header">
   <form method="GET" action="/records" class="season-filter">
+    <input type="hidden" name="category" id="recordsCategory" value="{{selectedCategory}}">
     <select name="season" onchange="this.form.submit()">
       <option value="all" {{#if (eq selectedSeason "all")}}selected{{/if}}>
         Todas las temporadas
@@ -28,25 +29,28 @@
 </div>
 
 <div class="records-tabs records-navigation" role="group" aria-label="Categorías de récords">
-  <button class="records-tab active" data-category="individual">
+  <button class="records-tab {{#if (eq selectedCategory 'individual')}}active{{/if}}" data-category="individual">
     Individuales
   </button>
-  <button class="records-tab" data-category="players">
+  <button class="records-tab {{#if (eq selectedCategory 'players')}}active{{/if}}" data-category="players">
     Jugadores
   </button>
-  <button class="records-tab" data-category="percentages">
+  <button class="records-tab {{#if (eq selectedCategory 'streaks')}}active{{/if}}" data-category="streaks">
+    Rachas
+  </button>
+  <button class="records-tab {{#if (eq selectedCategory 'percentages')}}active{{/if}}" data-category="percentages">
     Porcentajes
   </button>
-  <button class="records-tab" data-category="averages">
+  <button class="records-tab {{#if (eq selectedCategory 'averages')}}active{{/if}}" data-category="averages">
     Promedios
   </button>
-  <button class="records-tab" data-category="matches">
+  <button class="records-tab {{#if (eq selectedCategory 'matches')}}active{{/if}}" data-category="matches">
     Partidos
   </button>
 </div>
 
 <div class="records-content">
-  <div class="records-category active" data-category="individual">
+  <div class="records-category {{#if (eq selectedCategory 'individual')}}active{{/if}}" data-category="individual">
     <div class="records-section">
       <h2 class="record-title">Top goleadores en un partido</h2>
       <div class="record-list">
@@ -123,11 +127,18 @@
     </div>
   </div>
 
-  <div class="records-category" data-category="players">
+  <div class="records-category {{#if (eq selectedCategory 'streaks')}}active{{/if}}" data-category="streaks">
     <div class="record-streaks-grid">
       {{> recordStreaks entries=topWinningStreaks title="Mayor racha de victorias" kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason}}
       {{> recordStreaks entries=topLosingStreaks title="Mayor racha de derrotas" kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason}}
     </div>
+    <div class="record-streaks-grid">
+      {{> recordStreaks entries=currentWinningStreaks title=currentWinningStreakTitle kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-wins" emptyMessage="Sin rachas de 2 o más victorias"}}
+      {{> recordStreaks entries=currentLosingStreaks title=currentLosingStreakTitle kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-losses" emptyMessage="Sin rachas de 2 o más derrotas"}}
+    </div>
+  </div>
+
+  <div class="records-category {{#if (eq selectedCategory 'players')}}active{{/if}}" data-category="players">
     {{#if topOwnGoals.length}}
       <div class="records-section">
         <h2 class="record-title">Goles en contra</h2>
@@ -257,7 +268,7 @@
     {{/if}}
   </div>
 
-  <div class="records-category" data-category="percentages">
+  <div class="records-category {{#if (eq selectedCategory 'percentages')}}active{{/if}}" data-category="percentages">
     <div class="records-section">
       <h2 class="record-title">Mayor % de victorias</h2>
       <div class="record-list">
@@ -347,7 +358,7 @@
     </div>
   </div>
 
-  <div class="records-category" data-category="averages">
+  <div class="records-category {{#if (eq selectedCategory 'averages')}}active{{/if}}" data-category="averages">
     <div class="records-section">
       <h2 class="record-title">Mejor promedio de goles</h2>
       <div class="record-list">
@@ -487,7 +498,7 @@
     </div>
   </div>
 
-  <div class="records-category" data-category="matches">
+  <div class="records-category {{#if (eq selectedCategory 'matches')}}active{{/if}}" data-category="matches">
     <div class="records-section">
       <h2 class="record-title">Mayores goleadas</h2>
       <div class="record-list">

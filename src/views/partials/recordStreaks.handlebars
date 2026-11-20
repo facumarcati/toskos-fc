@@ -1,11 +1,11 @@
 <section class="records-section record-streak-section record-streak-{{kind}}">
   <h2 class="record-title">{{title}}</h2>
-  <div class="record-list">
+  <div class="record-list"{{#if listId}} id="{{listId}}"{{/if}}>
     {{#each entries}}
-    <a class="record-card record-card-link" href="/players/{{playerId}}?season={{../selectedSeason}}">
+    <a class="record-card record-card-link" href="/players/{{playerId}}?season={{../selectedSeason}}"{{#if ../expandable}}{{#if (gt @index 2)}} hidden{{/if}}{{/if}}>
       <span class="record-pos record-pos-{{add @index 1}}">{{add @index 1}}°</span>
       <div class="record-info">
-        <span class="record-name">{{name}}{{#if ongoing}} <span class="record-streak-ongoing">En curso</span>{{/if}}</span>
+        <span class="record-name">{{name}}{{#unless ../expandable}}{{#if ongoing}} <span class="record-streak-ongoing">En curso</span>{{/if}}{{/unless}}</span>
         <span class="record-meta">{{formatDate startDate}} → {{formatDate endDate}}</span>
       </div>
       <div class="record-score">
@@ -14,7 +14,12 @@
       </div>
     </a>
     {{else}}
-    <div class="list-empty-state">Sin rachas para mostrar</div>
+    <div class="list-empty-state">{{#if emptyMessage}}{{emptyMessage}}{{else}}Sin rachas para mostrar{{/if}}</div>
     {{/each}}
+    {{#if expandable}}
+    {{#if (gt entries.length 3)}}
+    <button type="button" class="records-toggle" aria-expanded="false" aria-controls="{{listId}}">Mostrar más</button>
+    {{/if}}
+    {{/if}}
   </div>
 </section>

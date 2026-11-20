@@ -10,9 +10,19 @@
   const status = document.getElementById("statsStatus");
   const retry = document.getElementById("statsRetry");
   const copyButton = document.getElementById("copyStats");
+  const winrateToggle = document.getElementById("toggleWinrate");
   let request;
   let animation;
   let retryRequest;
+  function fitWinrateColumn() {
+    const available = table.clientWidth >= 480;
+    winrateToggle.hidden = !available;
+    table.dataset.winrateAvailable = String(available);
+    table.dataset.showWinrate = String(available && winrateToggle.getAttribute("aria-checked") === "true");
+  }
+  fitWinrateColumn();
+  if ("ResizeObserver" in window) new ResizeObserver(fitWinrateColumn).observe(table);
+  else window.addEventListener("resize", fitWinrateColumn);
 
   function message(text, failed = false) {
     feedback.hidden = !text;
@@ -44,6 +54,9 @@
       if (!nextTable || !nextLabel) throw new Error("Stats content missing");
       table.replaceChildren(...nextTable.childNodes);
       table.dataset.includeGuests = nextTable.dataset.includeGuests;
+      table.dataset.showWinrate = nextTable.dataset.showWinrate;
+      winrateToggle.setAttribute("aria-checked", nextTable.dataset.showWinrate);
+      fitWinrateColumn();
       label.textContent = nextLabel.textContent;
       season.value = page.querySelector('select[name="season"]').value;
       guests.checked = page.getElementById("toggleGuests").checked;
@@ -73,11 +86,29 @@
     const url = new URL("/stats", window.location.href);
     url.search = new URLSearchParams({ season: season.value, sortBy: sort.value, orderDir: direction.value }).toString();
     if (guests.checked) url.searchParams.set("guests", "1");
+    if (winrateToggle.getAttribute("aria-checked") === "true") url.searchParams.set("wr", "1");
     load(url);
   }
 
   season.addEventListener("change", fetchStats);
   guests.addEventListener("change", fetchStats);
+  winrateToggle.addEventListener("click", () => {
+    const enabled = winrateToggle.getAttribute("aria-checked") !== "true";
+    winrateToggle.setAttribute("aria-checked", String(enabled));
+    fitWinrateColumn();
+    if (!enabled && sort.value === "winrate") {
+      sort.value = "goals";
+      direction.value = "desc";
+      fetchStats();
+    } else if (request) {
+      fetchStats();
+    } else {
+      const url = new URL(window.location.href);
+      if (enabled) url.searchParams.set("wr", "1");
+      else url.searchParams.delete("wr");
+      window.history.replaceState({ ...window.history.state, statsFilters: true }, "", url);
+    }
+  });
   document.querySelectorAll("[data-stats-filter-form]").forEach((form) => {
     form.addEventListener("submit", (event) => { event.preventDefault(); fetchStats(); });
   });

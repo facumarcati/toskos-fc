@@ -31,13 +31,23 @@ export function getRecordStreaks(matches, players, { showOngoing = true } = {}) 
     }
   });
 
+  const rank = (a, b) => b.count - a.count || new Date(b.endDate) - new Date(a.endDate) || a.name.localeCompare(b.name, "es");
   function top(kind) {
     return [...states.values()].filter((s) => s[kind]).map((s) => ({
       playerId: s.playerId, name: s.name, count: s[kind].count,
       startDate: s[kind].startDate, endDate: s[kind].endDate,
       ongoing: showOngoing && s.current?.kind === kind && s.current.lastIndex === s[kind].lastIndex,
-    })).sort((a, b) => b.count - a.count || new Date(b.endDate) - new Date(a.endDate) || a.name.localeCompare(b.name, "es"))
+    })).sort(rank)
       .slice(0, 3);
   }
-  return { topWinningStreaks: top("wins"), topLosingStreaks: top("losses") };
+  function current(kind) {
+    return [...states.values()].filter((s) => s.current?.kind === kind && s.current.count >= 2)
+      .map((s) => ({ playerId: s.playerId, name: s.name, count: s.current.count,
+        startDate: s.current.startDate, endDate: s.current.endDate, ongoing: showOngoing }))
+      .sort(rank);
+  }
+  return {
+    topWinningStreaks: top("wins"), topLosingStreaks: top("losses"),
+    currentWinningStreaks: current("wins"), currentLosingStreaks: current("losses"),
+  };
 }

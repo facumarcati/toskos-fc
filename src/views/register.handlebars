@@ -25,17 +25,6 @@
           required
         />
       </div>
-      <div class="login-field">
-        <label class="login-label">Soy el jugador</label>
-        <select id="playerId" class="login-input" required>
-          <option value="">Seleccionar jugador</option>
-          {{#each players}}
-            <option value="{{this._id}}">
-              {{this.name}}
-            </option>
-          {{/each}}
-        </select>
-      </div>
       <p id="registerError" class="form-message"></p>
       <button
         type="submit"

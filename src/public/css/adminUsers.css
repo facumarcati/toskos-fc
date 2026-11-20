@@ -1,0 +1,14 @@
+.admin-approval-form { flex-wrap: wrap; justify-content: flex-end; align-items: end; }
+.admin-assignment-field { display: flex; flex-direction: column; gap: 5px; min-width: 180px; }
+.admin-assignment-field label { color: var(--text-secondary); font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.admin-player-select { width: 100%; min-height: 38px; }
+.admin-approval-form .btn-yellow { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; }
+.admin-approval-form button:disabled { opacity: .5; cursor: default; }
+.admin-approval-error { width: 100%; color: var(--loss); font-size: 12px; }
+.admin-approval-error[hidden] { display: none; }
+@media (max-width: 640px) {
+  .admin-approval-form { width: 100%; justify-content: flex-start; }
+  .admin-assignment-field { width: 100%; min-width: 0; }
+  .admin-player-select, .admin-approval-form .btn-yellow { min-height: 44px; }
+  .admin-approval-form .btn-yellow { flex: 1; }
+}

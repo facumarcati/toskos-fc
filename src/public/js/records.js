@@ -1,6 +1,11 @@
 document.querySelectorAll(".records-tab").forEach((tab) => {
   tab.addEventListener("click", () => {
     const category = tab.dataset.category;
+    const selection = document.getElementById("recordsCategory");
+    if (selection) selection.value = category;
+    const url = new URL(window.location.href);
+    url.searchParams.set("category", category);
+    window.history.replaceState(null, "", url);
 
     document.querySelectorAll(".records-tab").forEach((item) => {
       item.classList.toggle("active", item === tab);

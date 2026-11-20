@@ -22,6 +22,7 @@ router.get("/", async (req, res) => {
     "draws",
     "losses",
     "ga",
+    "winrate",
   ];
 
   const sort = validSorts.includes(sortBy) ? sortBy : "goals";
@@ -83,6 +84,10 @@ router.get("/", async (req, res) => {
     sortObj.goals = -1;
   } else if (sort === "losses") {
     sortObj.matches = 1;
+    sortObj.wins = -1;
+    sortObj.goals = -1;
+  } else if (sort === "winrate") {
+    sortObj.matches = -1;
     sortObj.wins = -1;
     sortObj.goals = -1;
   }
@@ -186,6 +191,7 @@ router.get("/", async (req, res) => {
       $addFields: {
         isEC: { $eq: ["$name", "E/C"] },
         ga: { $add: ["$goals", "$assists"] },
+        winrate: { $cond: [{ $gt: ["$matches", 0] }, { $round: [{ $multiply: [{ $divide: ["$wins", "$matches"] }, 100] }, 1] }, 0] },
       },
     },
     {
@@ -202,6 +208,7 @@ router.get("/", async (req, res) => {
     stats,
     selectedSeason: season,
     includeGuests,
+    showWinrate: req.query.wr === "1",
     selectedSort: sort,
     selectedOrderDir: orderDir,
   });

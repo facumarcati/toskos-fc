@@ -54,6 +54,10 @@
     </form>
   </div>
 
+  <div class="stats-options">
+  <button type="button" id="toggleWinrate" class="stats-switch" role="switch" aria-checked="{{#if showWinrate}}true{{else}}false{{/if}}" aria-controls="stats-table" hidden>
+    <span>WR</span><span class="stats-switch-track" aria-hidden="true"><span></span></span>
+  </button>
   <form method="GET" action="/stats" class="season-filter" data-stats-filter-form>
     <input type="hidden" name="season" value="{{selectedSeason}}" />
     <input type="hidden" name="sortBy" value="{{selectedSort}}" />
@@ -70,10 +74,11 @@
       Incluir invitados
     </label>
   </form>
+  </div>
 </div>
 
 <div class="stats-feedback" id="statsFeedback" hidden><span role="status" id="statsStatus"></span><button type="button" id="statsRetry" hidden>Reintentar</button></div>
-<div id="stats-table" data-include-guests="{{#if includeGuests}}true{{else}}false{{/if}}">
+<div id="stats-table" data-include-guests="{{#if includeGuests}}true{{else}}false{{/if}}" data-show-winrate="{{#if showWinrate}}true{{else}}false{{/if}}">
   <div class="product-list-section">
     <div class="product-list-header">
       <span class="col-num">#</span>
@@ -86,6 +91,7 @@
       <span class="sortable-header" data-sort="goals">G</span>
       <span class="sortable-header" data-sort="assists">A</span>
       <span class="sortable-header ga-column" data-sort="ga">G+A</span>
+      <span class="sortable-header wr-column" data-sort="winrate" title="Victorias / partidos jugados × 100">%WR</span>
     </div>
 
     <ul class="product-list">
@@ -130,6 +136,9 @@
           </span>
           <span class="stat-cell cell-ga ga-column">
             {{#if (isEC this.name)}}-{{else}}{{add this.goals this.assists}}{{/if}}
+          </span>
+          <span class="stat-cell cell-wr wr-column">
+            {{#if (isEC this.name)}}-{{else}}{{this.winrate}}{{/if}}
           </span>
         </li>
       {{else}}

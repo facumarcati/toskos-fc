@@ -8,6 +8,8 @@ const router = Router();
 
 router.get("/", async (req, res) => {
   const { season = "2026" } = req.query;
+  const categories = ["individual", "players", "streaks", "percentages", "averages", "matches"];
+  const selectedCategory = categories.includes(req.query.category) ? req.query.category : "individual";
 
   const ACTIVE_SEASONS = ["2024", "2025", "2026"];
 
@@ -295,8 +297,9 @@ router.get("/", async (req, res) => {
     mvps: count,
   }));
   const currentSeason = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  const ongoingSeason = season === "all" || season === currentSeason;
   const streakRecords = getRecordStreaks(matchesForMVP, mvpPlayers, {
-    showOngoing: season === "all" || season === currentSeason,
+    showOngoing: ongoingSeason,
   });
 
   const bestGoalsPerMatch = [...offensiveEfficiency]
@@ -328,6 +331,8 @@ router.get("/", async (req, res) => {
 
   res.render("records", {
     ...streakRecords,
+    currentWinningStreakTitle: ongoingSeason ? "Victorias en curso" : "Victorias al cierre de temporada",
+    currentLosingStreakTitle: ongoingSeason ? "Derrotas en curso" : "Derrotas al cierre de temporada",
     topScorers,
     topAssists,
     topGAndA,
@@ -349,6 +354,7 @@ router.get("/", async (req, res) => {
     fiveGoalMatches,
     fiveAssistMatches,
     selectedSeason: season,
+    selectedCategory,
   });
 });
 

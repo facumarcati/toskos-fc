@@ -5,28 +5,39 @@ document
 
     const username = document.getElementById("username").value;
     const password = document.getElementById("password").value;
-    const playerId = document.getElementById("playerId").value;
-
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password, playerId }),
-      credentials: "include",
-    });
-
-    const data = await response.json();
-
+    const button = e.target.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
     const msg = document.getElementById("registerError");
+    let registered = false;
 
-    if (data.success) {
-      msg.textContent = "Cuenta creada. Esperá que el admin la apruebe.";
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+        credentials: "include",
+      });
 
-      msg.className = "form-message success";
-    } else {
-      msg.textContent = data.message || "Error";
+      const data = await response.json();
 
+      if (response.ok && data.success) {
+        registered = true;
+        document.getElementById("password").value = "";
+        msg.textContent = data.message || "Cuenta creada. El administrador te asignará un jugador y aprobará tu cuenta.";
+
+        msg.className = "form-message success";
+      } else {
+        msg.textContent = data.message || "Error";
+
+        msg.className = "form-message error";
+      }
+    } catch {
+      msg.textContent = "No se pudo enviar el registro. Intentá de nuevo.";
       msg.className = "form-message error";
+    } finally {
+      button.disabled = registered;
+      if (registered) button.textContent = "Registro enviado";
     }
-
     msg.style.display = "block";
   });

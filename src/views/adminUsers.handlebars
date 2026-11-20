@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="/css/adminUsers.css" />
 <div class="page-header">
   <span class="eyebrow">Panel admin</span>
   <h1>Usuarios</h1>
@@ -12,24 +13,34 @@
         <div class="admin-user-card">
           <div class="admin-user-info">
             <span class="admin-username">{{this.username}}</span>
-            <span class="admin-player-name">{{this.player.name}}</span>
+            <span class="admin-player-name">{{#if this.player}}{{this.player.name}}{{else}}Sin jugador asignado{{/if}}</span>
           </div>
-          <div class="admin-actions">
-            <button
-              onclick="approveUser('{{this._id}}')"
+          <form class="admin-actions admin-approval-form" data-user-id="{{this._id}}">
+            <div class="admin-assignment-field">
+              <label for="assign-player-{{this._id}}">Jugador</label>
+              <select id="assign-player-{{this._id}}" name="playerId" class="role-select admin-player-select" required>
+                <option value="">{{#if this.availablePlayers.length}}Seleccionar jugador{{else}}No hay jugadores disponibles{{/if}}</option>
+                {{#each this.availablePlayers}}
+                  <option value="{{this._id}}" {{#if this.selected}}selected{{/if}}>{{this.name}}</option>
+                {{/each}}
+              </select>
+            </div>
+            <button type="submit" {{#unless this.availablePlayers.length}}disabled{{/unless}}
               class="btn-yellow btn-yellow-sm">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
               </svg>
+              Asignar y aprobar
             </button>
-            <button
+            <button type="button"
               onclick="deleteUser('{{this._id}}')"
               class="btn-match-action btn-delete">
               <svg viewBox="0 0 448 512" width="16" height="16">
                 <path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"/>
               </svg> 
             </button>
-          </div>
+          </form>
+          <p class="admin-approval-error" role="alert" hidden></p>
         </div>
       {{/each}}
     </div>
@@ -82,9 +93,9 @@
   {{/if}}
 </div>
 
+<script src="/js/adminUsers.js"></script>
 <script>
-  async function approveUser(id) { await fetch(`/admin/users/${id}/approve`, {
-  method: "POST" }); location.reload(); } async function toggleUser(id) { await
+  async function toggleUser(id) { await
   fetch(`/admin/users/${id}/toggle`, { method: "POST" }); location.reload(); }
   async function deleteUser(id) { if (!confirm("Eliminar usuario?")) return;
   await fetch(`/admin/users/${id}/delete`, { method: "POST" });

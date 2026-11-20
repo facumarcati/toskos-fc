@@ -48,5 +48,35 @@ test("streaks exclude guests, own-goal entries and E/C, and can cross years", ()
   const result = getRecordStreaks([first, game(2, 3, 1, [[0, "A"]])], roster);
   assert.equal(result.topWinningStreaks.length, 1);
   assert.equal(result.topWinningStreaks[0].count, 2);
-  assert.deepEqual(getRecordStreaks([], roster), { topWinningStreaks: [], topLosingStreaks: [] });
+  assert.deepEqual(getRecordStreaks([], roster), { topWinningStreaks: [], topLosingStreaks: [], currentWinningStreaks: [], currentLosingStreaks: [] });
+});
+
+test("current streaks use the latest sequence rather than a player's personal best and require two results", () => {
+  const games = [
+    game(1, 2, 0, [[0, "A"]]), game(2, 2, 0, [[0, "A"]]), game(3, 2, 0, [[0, "A"]]),
+    game(4, 1, 1, [[0, "A"]]),
+    game(5, 2, 0, [[0, "A"], [1, "B"], [2, "A"], [3, "A"]]),
+    game(6, 3, 0, [[0, "A"], [1, "B"], [2, "A"], [3, "A"]]),
+    game(7, 1, 1, [[3, "A"]]),
+    game(8, 0, 3, [[0, "A"]], { matchType: "friendly" }),
+  ];
+  const result = getRecordStreaks(games, players);
+  assert.equal(result.topWinningStreaks.find((p) => p.name === "Facu").count, 3);
+  assert.equal(result.currentWinningStreaks.find((p) => p.name === "Facu").count, 2);
+  assert.equal(result.currentWinningStreaks.find((p) => p.name === "Facu").startDate.getUTCDate(), 5);
+  assert.ok(result.currentWinningStreaks.some((p) => p.name === "Javi"), "Absence does not break the current sequence");
+  assert.ok(!result.currentWinningStreaks.some((p) => p.name === "Seba"), "Draw breaks the current sequence");
+  assert.equal(result.currentLosingStreaks[0].name, "Manu");
+  assert.equal(result.currentLosingStreaks[0].count, 2);
+  assert.equal(getRecordStreaks(games.slice(0, 1), players).currentWinningStreaks.length, 0);
+});
+
+test("current lists retain all qualifying players while historical records remain top three", () => {
+  const roster = Array.from({ length: 5 }, (_, i) => ({ _id: `p${i}`, name: `Jugador ${i}` }));
+  const entries = roster.map((p) => [p._id, "A"]);
+  const games = [game(1, 2, 0, entries), game(2, 3, 1, entries)];
+  const result = getRecordStreaks(games, roster, { showOngoing: false });
+  assert.equal(result.topWinningStreaks.length, 3);
+  assert.equal(result.currentWinningStreaks.length, 5);
+  assert.ok(result.currentWinningStreaks.every((p) => p.count === 2 && !p.ongoing));
 });

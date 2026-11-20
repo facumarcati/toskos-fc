@@ -1,6 +1,5 @@
 import { Router } from "express";
 import User from "../models/user.model.js";
-import Player from "../models/player.model.js";
 
 const router = Router();
 
@@ -61,9 +60,10 @@ router.post("/login", async (req, res) => {
 
 router.post("/register", async (req, res) => {
   try {
-    const { username, password, playerId } = req.body;
+    const { password } = req.body;
+    const username = typeof req.body.username === "string" ? req.body.username.trim() : "";
 
-    if (!username || !password || !playerId)
+    if (!username || typeof password !== "string" || !password)
       return res.status(400).json({ success: false, message: "Faltan datos" });
 
     if (await User.findOne({ username }))
@@ -71,29 +71,19 @@ router.post("/register", async (req, res) => {
         .status(400)
         .json({ success: false, message: "Usuario ya existe" });
 
-    if (!(await Player.findById(playerId)))
-      return res
-        .status(400)
-        .json({ success: false, message: "Player inválido" });
-
-    if (await User.findOne({ player: playerId }))
-      return res
-        .status(400)
-        .json({ success: false, message: "Ese jugador ya tiene cuenta" });
-
     await User.create({
       username,
       password,
-      player: playerId,
       approved: false,
     });
 
     res.json({
       success: true,
       pending: true,
-      message: "Cuenta creada. Esperando aprobacion del admin",
+      message: "Cuenta creada. El administrador te asignará un jugador y aprobará tu cuenta.",
     });
   } catch (error) {
+    if (error.code === 11000) return res.status(400).json({ success: false, message: "Usuario ya existe" });
     console.error(error);
     res
       .status(500)

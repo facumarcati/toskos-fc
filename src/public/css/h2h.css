@@ -118,9 +118,11 @@
 @media (max-width: 640px) {
   .h2h-group-individuals :is(.h2h-list-header, .h2h-list-row) { grid-template-columns: 24px minmax(0,1fr) repeat(3,38px); }
   .h2h-group-controls > div { max-width: none; min-width: 0; flex-basis: 100%; }
-  .h2h-group-metrics { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .h2h-group-metrics { grid-template-columns: repeat(12,minmax(0,1fr)); gap: 22px 8px; }
+  .h2h-group-metrics .h2h-duo-stat { grid-column: span 3; }
+  .h2h-group-metrics .h2h-duo-stat:nth-child(n+5) { grid-column: span 4; }
   .h2h-group-summary { padding: 20px 12px; }
   .h2h-group-metrics .h2h-duo-stat strong { font-size: 22px; }
-  .h2h-group-metrics .h2h-duo-stat span { font-size: 9px; letter-spacing: .02em; }
+  .h2h-group-metrics .h2h-duo-stat span { font-size: 10px; letter-spacing: .02em; line-height: 1.3; }
 }
 @media (max-width: 640px) { .h2h-balanced .h2h-list-header, .h2h-balanced .h2h-list-row { grid-template-columns: 24px minmax(0,1fr) repeat(4,32px) 44px; } }

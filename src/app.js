@@ -19,7 +19,6 @@ import h2hRouter from "./routes/h2h.route.js";
 import trophiesRouter from "./routes/trophies.routes.js";
 import clubSummaryRouter from "./routes/clubSummary.route.js";
 
-import Player from "./models/player.model.js";
 
 dotenv.config();
 
@@ -124,10 +123,8 @@ app.get("/login", (req, res) => {
   res.render("login");
 });
 
-app.get("/register", async (req, res) => {
-  const players = await Player.find().sort({ name: 1 }).lean();
-
-  res.render("register", { players });
+app.get("/register", (req, res) => {
+  res.render("register");
 });
 
 app.use("/matches", matchesRouter);
