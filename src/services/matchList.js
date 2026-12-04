@@ -1,19 +1,21 @@
+import { getCurrentSeason, getSeasonYears, getSeasonDateFilter } from "./seasons.js";
+
 export const MATCH_PAGE_SIZE = 12;
 const timezone = "America/Argentina/Buenos_Aires";
-const seasons = ["2021", "2024", "2025", "2026"];
 const monthLabel = new Intl.DateTimeFormat("es-AR", { month: "long", timeZone: "UTC" });
 const headingLabel = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric", timeZone: timezone });
 
-export async function loadMatchList(model, { season = "2026", month = "", venue = "", order = "desc", page = "1" }) {
+export async function loadMatchList(model, { season = getCurrentSeason(), month = "", venue = "", order = "desc", page = "1" }) {
+  const seasons = getSeasonYears().map(String);
   const filter = {};
-  if (seasons.includes(season)) filter.date = { $gte: new Date(`${season}-01-01`), $lt: new Date(`${Number(season) + 1}-01-01`) };
+  if (seasons.includes(season) || season === "all" || season === "all_time") filter.date = getSeasonDateFilter(season);
   // One season scan supplies both dependent selectors.
   const options = await model.aggregate([
     { $match: filter },
     { $group: { _id: { month: { $month: { date: "$date", timezone } }, venue: "$venue" } } },
   ]);
   const months = [...new Set(options.map((row) => row._id.month))].filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b)
-    .map((m) => ({ value: String(m), label: monthLabel.format(new Date(Date.UTC(2026, m - 1, 15))) }));
+    .map((m) => ({ value: String(m), label: monthLabel.format(new Date(Date.UTC(2000, m - 1, 15))) }));
   const selectedMonth = months.some((m) => m.value === month) ? month : "";
   const venues = [...new Set(options.filter((row) => !selectedMonth || String(row._id.month) === selectedMonth)
     .map((row) => row._id.venue).filter(Boolean))].sort();

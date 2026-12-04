@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getCurrentSeason, getSeasonYears } from "../services/seasons.js";
 import {
   getPodiumsForSeason,
   getTrophyLeaderboard,
@@ -6,16 +7,15 @@ import {
 
 const router = Router();
 
-const TROPHY_SEASONS = [2026, 2025, 2024];
-const CURRENT_YEAR = new Date().getFullYear();
-
 router.get("/", async (req, res) => {
   try {
     const includeCurrentSeason = req.query.includeCurrent === "1";
+    const CURRENT_YEAR = Number(getCurrentSeason());
+    const TROPHY_SEASONS = getSeasonYears(new Date(), { professionalOnly: true });
     const requestedSeason = Number(req.query.season);
     const selectedSeason = TROPHY_SEASONS.includes(requestedSeason)
       ? requestedSeason
-      : TROPHY_SEASONS[0];
+      : CURRENT_YEAR;
 
     const seasonsToLoad = new Set(TROPHY_SEASONS);
     for (let year = 2024; year <= CURRENT_YEAR; year++) {
@@ -33,6 +33,7 @@ router.get("/", async (req, res) => {
     const seasons = TROPHY_SEASONS.map((season) => ({
       season,
       isLive: season === CURRENT_YEAR,
+      isUpcoming: season > CURRENT_YEAR,
       isSelected: season === selectedSeason,
       categories: podiumsBySeason.get(season).map((category) => ({
         ...category,

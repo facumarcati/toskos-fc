@@ -1,3 +1,4 @@
+import { getCurrentSeason } from "../services/seasons.js";
 import { Router } from "express";
 import { io } from "../app.js";
 import { getMatchMVP, getMatchVoteSummary } from "../services/mvp.service.js";
@@ -30,7 +31,7 @@ function isAdmin(req, res, next) {
 }
 
 router.get("/", async (req, res) => {
-  const { season = "2026", order = "desc", venue = "", month = "" } = req.query;
+  const { season = getCurrentSeason(), order = "desc", venue = "", month = "" } = req.query;
 
   const user = req.session.user || null;
 
@@ -269,7 +270,7 @@ router.post("/", isAdmin, async (req, res) => {
 });
 
 router.get("/:id/edit", isAdmin, async (req, res) => {
-  const { season = "2026" } = req.query;
+  const { season = getCurrentSeason() } = req.query;
 
   const match = await Match.findById(req.params.id)
     .populate("players.player")
@@ -295,7 +296,7 @@ router.get("/:id/edit", isAdmin, async (req, res) => {
 });
 
 router.post("/:id/edit", isAdmin, async (req, res) => {
-  const { season = "2026" } = req.query;
+  const { season = getCurrentSeason() } = req.query;
   const { teamA, teamB, date, venue, youtubeUrl, youtubeHlUrl } = req.body;
   let players = req.body.players;
 
@@ -380,7 +381,7 @@ router.post("/:id/edit", isAdmin, async (req, res) => {
 });
 
 router.post("/:id/delete", isAdmin, async (req, res) => {
-  const { season = "2026" } = req.query;
+  const { season = getCurrentSeason() } = req.query;
   await Match.findByIdAndDelete(req.params.id);
 
   invalidateClubSummary();

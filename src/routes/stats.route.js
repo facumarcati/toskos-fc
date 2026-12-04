@@ -1,12 +1,13 @@
 import { Router } from "express";
 import { getTitlesByPlayer } from "../services/titles.service.js";
 import Match from "../models/match.model.js";
+import { getCurrentSeason, getSeasonDateFilter } from "../services/seasons.js";
 
 const router = Router();
 
 router.get("/", async (req, res) => {
   const {
-    season = "2026",
+    season = getCurrentSeason(),
     guests,
     sortBy = "goals",
     orderDir = "desc",
@@ -29,27 +30,7 @@ router.get("/", async (req, res) => {
 
   const sortDirection = orderDir === "asc" ? 1 : -1;
 
-  const ACTIVE_SEASONS = ["2024", "2025", "2026"];
-
-  const ALL_SEASONS = ["2021", "2024", "2025", "2026"];
-
-  let matchFilter = {};
-
-  if (season && season !== "all" && season !== "all_time") {
-    const start = new Date(`${season}-01-01`);
-    const end = new Date(`${Number(season) + 1}-01-01`);
-    matchFilter.date = { $gte: start, $lt: end };
-  } else if (season === "all") {
-    matchFilter.date = {
-      $gte: new Date(`${Math.min(...ACTIVE_SEASONS)}-01-01`),
-      $lt: new Date(`${Math.max(...ACTIVE_SEASONS) + 1}-01-01`),
-    };
-  } else if (season === "all_time") {
-    matchFilter.date = {
-      $gte: new Date(`${Math.min(...ALL_SEASONS)}-01-01`),
-      $lt: new Date(`${Math.max(...ALL_SEASONS) + 1}-01-01`),
-    };
-  }
+  let matchFilter = { date: getSeasonDateFilter(season) };
 
   matchFilter.matchType = { $ne: "friendly" };
 
@@ -197,7 +178,7 @@ router.get("/", async (req, res) => {
     {
       $sort: sortObj,
     },
-  ]), season !== "2026" ? getTitlesByPlayer(season) : Promise.resolve({})]);
+  ]), getTitlesByPlayer(season)]);
 
   stats.forEach((player) => {
     player.titles = titlesMap[player._id?.toString()] || 0;

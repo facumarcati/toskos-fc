@@ -1,4 +1,5 @@
 import Match from "../models/match.model.js";
+import { getCurrentSeason, getCompletedSeasons } from "./seasons.js";
 
 const medalsLimit = 3;
 
@@ -32,9 +33,8 @@ function getRankingPosition(ranking) {
 }
 
 export async function getTitlesByPlayer(season = "all") {
-  const completedSeasons = [2024, 2025];
-  if (new Date() >= new Date("2027-01-01")) completedSeasons.push(2026);
-  const seasons = season === "all"
+  const completedSeasons = getCompletedSeasons();
+  const seasons = season === "all" || season === "all_time"
     ? completedSeasons
     : completedSeasons.includes(Number(season)) ? [Number(season)] : [];
 
@@ -52,9 +52,7 @@ export async function getTitlesByPlayer(season = "all") {
 }
 
 export async function getPlayerTrophies(playerId) {
-  const currentYear = new Date().getFullYear();
-
-  const completedSeasons = [2024, 2025].filter((y) => y < currentYear);
+  const completedSeasons = getCompletedSeasons();
 
   const trophies = [];
 
@@ -368,7 +366,7 @@ export async function getTrophyLeaderboard({
   includeCurrentSeason = true,
   podiumsBySeason,
 } = {}) {
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(getCurrentSeason());
 
   const seasons = [];
   for (let y = 2024; y <= currentYear; y++) {

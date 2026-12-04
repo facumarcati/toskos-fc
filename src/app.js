@@ -1,4 +1,5 @@
 import express from "express";
+import { getCurrentSeason, getSeasonYears } from "./services/seasons.js";
 import { engine } from "express-handlebars";
 import { Server } from "socket.io";
 import { createServer } from "http";
@@ -61,6 +62,8 @@ app.use(
 
 app.use((req, res, next) => {
   res.locals.activePage = req.originalUrl;
+  res.locals.currentYear = Number(getCurrentSeason());
+  res.locals.availableSeasons = getSeasonYears().map(String);
 
   res.locals.userId = req.session.userId;
   res.locals.role = req.session.role;

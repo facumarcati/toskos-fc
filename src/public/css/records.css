@@ -76,6 +76,7 @@
 .record-streak-section .record-score .record-meta { font-size: 10px; }
 .record-streak-wins .record-main { color: var(--win); font-size: 22px; }
 .record-streak-losses .record-main { color: var(--loss); font-size: 22px; }
+.record-streak-attendance .record-main { color: var(--accent); font-size: 22px; }
 .record-streak-ongoing { display: inline-block; margin-left: 5px; color: var(--accent); font-size: 10px; font-weight: 600; white-space: nowrap; }
 @media (max-width: 900px) {
   .record-streaks-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }

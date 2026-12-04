@@ -38,18 +38,7 @@
       <select name="season" aria-label="Temporada">
         <option value="all_time" {{#if (eq selectedSeason "all_time")}}selected{{/if}}>TODAS (AMAT + PROF)</option>
         <option value="all" {{#if (eq selectedSeason "all")}}selected{{/if}}>TODAS (PROFESIONALISMO)</option>
-        <option value="2026" {{#if (eq selectedSeason "2026")}}selected{{/if}}>
-          2026
-        </option>
-        <option value="2025" {{#if (eq selectedSeason "2025")}}selected{{/if}}>
-          2025
-        </option>
-        <option value="2024" {{#if (eq selectedSeason "2024")}}selected{{/if}}>
-          2024
-        </option>
-        <option value="2021" {{#if (eq selectedSeason "2021")}}selected{{/if}}>
-          2021
-        </option>
+        {{> seasonYearOptions}}
       </select>
     </form>
   </div>

@@ -78,18 +78,7 @@
         <select name="season" class="season-filter-select" aria-label="Temporada de la comparación">
           <option value="all_time" {{#if (eq selectedSeason "all_time")}}selected{{/if}}>TODAS (AMAT + PROF)</option>
         <option value="all" {{#if (eq selectedSeason "all")}}selected{{/if}}>TODAS (PROFESIONALISMO)</option>
-          <option value="2026" {{#if (eq selectedSeason "2026")}}selected{{/if}}>
-            2026
-          </option>
-          <option value="2025" {{#if (eq selectedSeason "2025")}}selected{{/if}}>
-            2025
-          </option>
-          <option value="2024" {{#if (eq selectedSeason "2024")}}selected{{/if}}>
-            2024
-          </option>
-          <option value="2021" {{#if (eq selectedSeason "2021")}}selected{{/if}}>
-            2021
-          </option>
+          {{> seasonYearOptions}}
         </select>
         <input type="hidden" name="mode" value="{{mode}}" />
         <div class="h2h-btns">
@@ -208,7 +197,7 @@
     <div class="h2h-chart-header">
       <span>{{#if (eq mode "duo")}}Evolución de la dupla{{else}}Evolución del H2H{{/if}}</span>
     </div>
-    
+
     <canvas id="h2hChart" height="140" role="img" aria-label="{{#if (eq mode 'duo')}}Balance acumulado de victorias y derrotas de la dupla{{else}}Evolución de la diferencia de victorias entre los jugadores{{/if}}" data-mode="{{mode}}" data-player-a="{{playerA.name}}" data-player-b="{{playerB.name}}" data-matches="{{json stats.matches}}"></canvas>
   </div>
   {{/if}}
@@ -225,7 +214,7 @@
       {{#if stats.matches.length}}
       <div class="h2h-matches-list">
         {{#each stats.matches}}
-        <a href="/matches?season=all#match-{{this._id}}" class="h2h-match-link">
+        <a href="/matches?season=all_time#match-{{this._id}}" class="h2h-match-link">
           <div class="match-card match-card-compact">
             <div class="match-scoreboard
               {{#if (gt this.teamA this.teamB)}}scoreboard-win-a
@@ -318,18 +307,7 @@
         <select name="season" class="season-filter-select">
           <option value="all_time" {{#if (eq selectedSeason "all_time")}}selected{{/if}}>TODAS (AMAT + PROF)</option>
         <option value="all" {{#if (eq selectedSeason "all")}}selected{{/if}}>TODAS (PROFESIONALISMO)</option>
-          <option value="2026" {{#if (eq selectedSeason "2026")}}selected{{/if}}>
-            2026
-          </option>
-          <option value="2025" {{#if (eq selectedSeason "2025")}}selected{{/if}}>
-            2025
-          </option>
-          <option value="2024" {{#if (eq selectedSeason "2024")}}selected{{/if}}>
-            2024
-          </option>
-          <option value="2021" {{#if (eq selectedSeason "2021")}}selected{{/if}}>
-            2021
-          </option>
+          {{> seasonYearOptions}}
         </select>
         <a href="/h2h?view=history" class="btn btn-secondary h2h-clear-btn">
           Limpiar
@@ -442,10 +420,7 @@
       <select name="season" class="season-filter-select" onchange="this.form.submit()">
         <option value="all_time" {{#if (eq selectedSeason "all_time")}}selected{{/if}}>TODAS (AMAT + PROF)</option>
         <option value="all" {{#if (eq selectedSeason "all")}}selected{{/if}}>TODAS (PROFESIONALISMO)</option>
-        <option value="2026" {{#if (eq selectedSeason "2026")}}selected{{/if}}>2026</option>
-        <option value="2025" {{#if (eq selectedSeason "2025")}}selected{{/if}}>2025</option>
-        <option value="2024" {{#if (eq selectedSeason "2024")}}selected{{/if}}>2024</option>
-        <option value="2021" {{#if (eq selectedSeason "2021")}}selected{{/if}}>2021</option>
+        {{> seasonYearOptions}}
       </select>
     </form>
   </div>

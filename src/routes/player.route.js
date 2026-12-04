@@ -2,10 +2,10 @@ import { Router } from "express";
 import { getPlayerTrophies } from "../services/titles.service.js";
 import Player from "../models/player.model.js";
 import Match from "../models/match.model.js";
+import { getCurrentSeason, getSeasonYears } from "../services/seasons.js";
 
 const router = Router();
 
-const SEASONS = [2026, 2025, 2024, 2021];
 const ACTIVE_SEASONS_MIN = 2024;
 const ALL_TIME_MIN = 2021;
 
@@ -13,7 +13,7 @@ router.get("/:id", async (req, res) => {
   try {
     const playerId = req.params.id;
 
-    const { season = "2026" } = req.query;
+    const { season = getCurrentSeason() } = req.query;
 
     const player = await Player.findById(playerId)
       .populate("user", "username")
@@ -74,7 +74,7 @@ router.get("/:id", async (req, res) => {
       matches,
       totalMatches,
       selectedSeason: season,
-      seasons: SEASONS,
+      seasons: getSeasonYears(),
       trophies,
       currentUser: req.session.user,
     });

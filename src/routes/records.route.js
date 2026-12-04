@@ -3,29 +3,16 @@ import { getMatchMVP } from "../services/mvp.service.js";
 import Match from "../models/match.model.js";
 import Player from "../models/player.model.js";
 import { getRecordStreaks } from "../services/recordStreaks.js";
+import { getCurrentSeason, getSeasonDateFilter } from "../services/seasons.js";
 
 const router = Router();
 
 router.get("/", async (req, res) => {
-  const { season = "2026" } = req.query;
+  const { season = getCurrentSeason() } = req.query;
   const categories = ["individual", "players", "streaks", "percentages", "averages", "matches"];
   const selectedCategory = categories.includes(req.query.category) ? req.query.category : "individual";
 
-  const ACTIVE_SEASONS = ["2024", "2025", "2026"];
-
-  let matchFilter = {};
-
-  if (season && season !== "all") {
-    const start = new Date(`${season}-01-01`);
-    const end = new Date(`${Number(season) + 1}-01-01`);
-
-    matchFilter.date = { $gte: start, $lt: end };
-  } else if (season === "all") {
-    matchFilter.date = {
-      $gte: new Date(`${Math.min(...ACTIVE_SEASONS)}-01-01`),
-      $lt: new Date(`${Math.max(...ACTIVE_SEASONS) + 1}-01-01`),
-    };
-  }
+  let matchFilter = { date: getSeasonDateFilter(season) };
 
   matchFilter.matchType = { $ne: "friendly" };
 
@@ -296,8 +283,8 @@ router.get("/", async (req, res) => {
     name: namesById.get(id) || "Desconocido",
     mvps: count,
   }));
-  const currentSeason = new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
-  const ongoingSeason = season === "all" || season === currentSeason;
+  const currentSeason = getCurrentSeason();
+  const ongoingSeason = season === "all" || season === "all_time" || Number(season) >= Number(currentSeason);
   const streakRecords = getRecordStreaks(matchesForMVP, mvpPlayers, {
     showOngoing: ongoingSeason,
   });
@@ -333,6 +320,10 @@ router.get("/", async (req, res) => {
     ...streakRecords,
     currentWinningStreakTitle: ongoingSeason ? "Victorias en curso" : "Victorias al cierre de temporada",
     currentLosingStreakTitle: ongoingSeason ? "Derrotas en curso" : "Derrotas al cierre de temporada",
+    currentAttendanceStreakTitle: ongoingSeason ? "Partidos jugados en curso" : "Partidos jugados al cierre de temporada",
+    currentWinningStreakEmptyMessage: streakRecords.streakMinimums.results === 1 ? "Sin rachas de victorias para mostrar" : "Sin rachas de 2 o más victorias",
+    currentLosingStreakEmptyMessage: streakRecords.streakMinimums.results === 1 ? "Sin rachas de derrotas para mostrar" : "Sin rachas de 2 o más derrotas",
+    currentAttendanceStreakEmptyMessage: streakRecords.streakMinimums.attendance === 1 ? "Sin rachas de partidos jugados para mostrar" : `Sin rachas de ${streakRecords.streakMinimums.attendance} o más partidos jugados`,
     topScorers,
     topAssists,
     topGAndA,

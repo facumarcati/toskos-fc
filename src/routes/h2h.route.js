@@ -3,31 +3,12 @@ import mongoose from "mongoose";
 import Match from "../models/match.model.js";
 import Player from "../models/player.model.js";
 import { summarizeGroup } from "../services/h2hGroup.js";
+import { getCurrentSeason, getSeasonDateFilter } from "../services/seasons.js";
 
 const router = Router();
 
-const ACTIVE_SEASONS = ["2024", "2025", "2026"];
-const ALL_SEASONS = ["2021", ...ACTIVE_SEASONS];
-
 function buildSeasonFilter(season) {
-  if (season === "all_time") {
-    return {
-      $gte: new Date(`${Math.min(...ALL_SEASONS)}-01-01`),
-      $lt: new Date(`${Math.max(...ALL_SEASONS) + 1}-01-01`),
-    };
-  } else if (season && season !== "all") {
-    const start = new Date(`${season}-01-01`);
-    const end = new Date(`${Number(season) + 1}-01-01`);
-
-    return { $gte: start, $lt: end };
-  } else if (season === "all") {
-    return {
-      $gte: new Date(`${Math.min(...ACTIVE_SEASONS)}-01-01`),
-      $lt: new Date(`${Math.max(...ACTIVE_SEASONS) + 1}-01-01`),
-    };
-  }
-
-  return null;
+  return getSeasonDateFilter(season);
 }
 
 router.get("/", async (req, res) => {
@@ -47,7 +28,7 @@ router.get("/", async (req, res) => {
     player,
     mode = "vs",
     historyMode = "vs",
-    season = "2026",
+    season = getCurrentSeason(),
     view = "compare",
     recordsCategory = "h2h",
   } = req.query;

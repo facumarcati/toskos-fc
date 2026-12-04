@@ -9,21 +9,9 @@
   <form method="GET" action="/records" class="season-filter">
     <input type="hidden" name="category" id="recordsCategory" value="{{selectedCategory}}">
     <select name="season" onchange="this.form.submit()">
-      <option value="all" {{#if (eq selectedSeason "all")}}selected{{/if}}>
-        Todas las temporadas
-      </option>
-      <option value="2026" {{#if (eq selectedSeason "2026")}}selected{{/if}}>
-        2026
-      </option>
-      <option value="2025" {{#if (eq selectedSeason "2025")}}selected{{/if}}>
-        2025
-      </option>
-      <option value="2024" {{#if (eq selectedSeason "2024")}}selected{{/if}}>
-        2024
-      </option>
-      <option value="2021" {{#if (eq selectedSeason "2021")}}selected{{/if}}>
-        2021
-      </option>
+      <option value="all_time" {{#if (eq selectedSeason "all_time")}}selected{{/if}}>TODAS (AMAT + PROF)</option>
+      <option value="all" {{#if (eq selectedSeason "all")}}selected{{/if}}>TODAS (PROFESIONALISMO)</option>
+      {{> seasonYearOptions}}
     </select>
   </form>
 </div>
@@ -55,7 +43,7 @@
       <h2 class="record-title">Top goleadores en un partido</h2>
       <div class="record-list">
         {{#each topScorers}}
-          <a href="/matches?season=all#match-{{this._id}}" class="record-card record-card-link">
+          <a href="/matches?season=all_time#match-{{this._id}}" class="record-card record-card-link">
             <span class="record-pos record-pos-{{add @index 1}}">
               {{add @index 1}}°
             </span>
@@ -71,6 +59,8 @@
               <span class="record-meta">{{this.teamA}} — {{this.teamB}}</span>
             </div>
           </a>
+        {{else}}
+          <div class="list-empty-state">Sin registros de goles en un partido</div>
         {{/each}}
       </div>
     </div>
@@ -79,7 +69,7 @@
       <h2 class="record-title">Top asistidores en un partido</h2>
       <div class="record-list">
         {{#each topAssists}}
-          <a href="/matches?season=all#match-{{this._id}}" class="record-card record-card-link">
+          <a href="/matches?season=all_time#match-{{this._id}}" class="record-card record-card-link">
             <span class="record-pos record-pos-{{add @index 1}}">
               {{add @index 1}}°
             </span>
@@ -95,6 +85,8 @@
               <span class="record-meta">{{this.teamA}} — {{this.teamB}}</span>
             </div>
           </a>
+        {{else}}
+          <div class="list-empty-state">Sin registros de asistencias en un partido</div>
         {{/each}}
       </div>
     </div>
@@ -103,7 +95,7 @@
       <h2 class="record-title">Top G+A en un partido</h2>
       <div class="record-list">
         {{#each topGAndA}}
-          <a href="/matches?season=all#match-{{this._id}}" class="record-card record-card-link">
+          <a href="/matches?season=all_time#match-{{this._id}}" class="record-card record-card-link">
             <span class="record-pos record-pos-{{add @index 1}}">
               {{add @index 1}}°
             </span>
@@ -122,6 +114,8 @@
               </span>
             </div>
           </a>
+        {{else}}
+          <div class="list-empty-state">Sin registros de goles y asistencias en un partido</div>
         {{/each}}
       </div>
     </div>
@@ -129,17 +123,20 @@
 
   <div class="records-category {{#if (eq selectedCategory 'streaks')}}active{{/if}}" data-category="streaks">
     <div class="record-streaks-grid">
-      {{> recordStreaks entries=topWinningStreaks title="Mayor racha de victorias" kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason}}
-      {{> recordStreaks entries=topLosingStreaks title="Mayor racha de derrotas" kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason}}
+      {{> recordStreaks entries=topWinningStreaks title="Mayor racha de victorias" kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason emptyMessage="Sin rachas de victorias para mostrar"}}
+      {{> recordStreaks entries=topLosingStreaks title="Mayor racha de derrotas" kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason emptyMessage="Sin rachas de derrotas para mostrar"}}
     </div>
     <div class="record-streaks-grid">
-      {{> recordStreaks entries=currentWinningStreaks title=currentWinningStreakTitle kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-wins" emptyMessage="Sin rachas de 2 o más victorias"}}
-      {{> recordStreaks entries=currentLosingStreaks title=currentLosingStreakTitle kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-losses" emptyMessage="Sin rachas de 2 o más derrotas"}}
+      {{> recordStreaks entries=currentWinningStreaks title=currentWinningStreakTitle kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-wins" emptyMessage=currentWinningStreakEmptyMessage}}
+      {{> recordStreaks entries=currentLosingStreaks title=currentLosingStreakTitle kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-losses" emptyMessage=currentLosingStreakEmptyMessage}}
+    </div>
+    <div class="record-streaks-grid">
+      {{> recordStreaks entries=topAttendanceStreaks title="Mayor racha de partidos jugados" kind="attendance" singular="partido" plural="partidos seguidos" selectedSeason=selectedSeason emptyMessage="Sin rachas de partidos jugados para mostrar"}}
+      {{> recordStreaks entries=currentAttendanceStreaks title=currentAttendanceStreakTitle kind="attendance" singular="partido" plural="partidos seguidos" selectedSeason=selectedSeason expandable=true listId="records-current-attendance" emptyMessage=currentAttendanceStreakEmptyMessage}}
     </div>
   </div>
 
   <div class="records-category {{#if (eq selectedCategory 'players')}}active{{/if}}" data-category="players">
-    {{#if topOwnGoals.length}}
       <div class="records-section">
         <h2 class="record-title">Goles en contra</h2>
         <div class="record-list" id="records-topOwnGoals">
@@ -156,6 +153,8 @@
                 <span class="record-meta">E/C</span>
               </div>
             </div>
+          {{else}}
+            <div class="list-empty-state">Sin goles en contra registrados</div>
           {{/each}}
           {{#if (gt topOwnGoals.length 3)}}
           <button type="button" class="records-toggle"
@@ -165,7 +164,6 @@
           {{/if}}
         </div>
       </div>
-    {{/if}}
 
     <div class="records-section">
       <h2 class="record-title">Partidos con 5+ goles</h2>
@@ -192,6 +190,8 @@
               </span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Ningún jugador registró 5 o más goles en un partido</div>
         {{/each}}
         {{#if (gt fiveGoalMatches.length 3)}}
         <button type="button" class="records-toggle"
@@ -227,6 +227,8 @@
               </span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Ningún jugador registró 5 o más asistencias en un partido</div>
         {{/each}}
         {{#if (gt fiveAssistMatches.length 3)}}
         <button type="button" class="records-toggle"
@@ -236,8 +238,7 @@
         {{/if}}
       </div>
     </div>
-    
-    {{#if topMVPs.length}}
+
       <div class="records-section">
         <h2 class="record-title">MVPs</h2>
         <div class="record-list" id="records-topMVPs">
@@ -256,6 +257,8 @@
                 </span>
               </div>
             </div>
+          {{else}}
+            <div class="list-empty-state">Todavía no hay jugadores elegidos MVP</div>
           {{/each}}
           {{#if (gt topMVPs.length 3)}}
           <button type="button" class="records-toggle"
@@ -265,7 +268,6 @@
           {{/if}}
         </div>
       </div>
-    {{/if}}
   </div>
 
   <div class="records-category {{#if (eq selectedCategory 'percentages')}}active{{/if}}" data-category="percentages">
@@ -287,6 +289,8 @@
               <span class="record-main">{{this.winrate}}%</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos para calcular el porcentaje de victorias</div>
         {{/each}}
       </div>
     </div>
@@ -309,6 +313,8 @@
               <span class="record-main">{{this.winrate}}%</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos para calcular el porcentaje de victorias</div>
         {{/each}}
       </div>
     </div>
@@ -331,6 +337,8 @@
               <span class="record-main">{{this.lossrate}}%</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos para calcular el porcentaje de derrotas</div>
         {{/each}}
       </div>
     </div>
@@ -353,6 +361,8 @@
               <span class="record-main">{{this.lossrate}}%</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos para calcular el porcentaje de derrotas</div>
         {{/each}}
       </div>
     </div>
@@ -378,6 +388,8 @@
               <span class="record-meta">G/P</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos para calcular el promedio de goles</div>
         {{/each}}
       </div>
     </div>
@@ -401,6 +413,8 @@
               <span class="record-meta">G/P</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos y goles registrados</div>
         {{/each}}
       </div>
     </div>
@@ -424,10 +438,12 @@
               <span class="record-meta">A/P</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos para calcular el promedio de asistencias</div>
         {{/each}}
       </div>
     </div>
-    
+
     <div class="records-section">
       <h2 class="record-title">Peor promedio de asistencias</h2>
       <div class="record-list">
@@ -447,6 +463,8 @@
               <span class="record-meta">A/P</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos y asistencias registradas</div>
         {{/each}}
       </div>
     </div>
@@ -470,6 +488,8 @@
               <span class="record-meta">G+A/P</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos para calcular el promedio de G+A</div>
         {{/each}}
       </div>
     </div>
@@ -493,6 +513,8 @@
               <span class="record-meta">G+A/P</span>
             </div>
           </div>
+        {{else}}
+          <div class="list-empty-state">Sin jugadores con al menos 3 partidos y goles o asistencias registrados</div>
         {{/each}}
       </div>
     </div>
@@ -504,7 +526,7 @@
       <div class="record-list">
         {{#each topGoleadas}}
           <a
-            href="/matches?season=all#match-{{this._id}}"
+            href="/matches?season=all_time#match-{{this._id}}"
             class="record-card record-card-link"
           >
             <span class="record-pos record-pos-{{add @index 1}}">{{add
@@ -522,6 +544,8 @@
               <span class="record-main">+{{this.diff}}</span>
             </div>
           </a>
+        {{else}}
+          <div class="list-empty-state">Sin partidos para mostrar goleadas</div>
         {{/each}}
       </div>
     </div>
@@ -531,7 +555,7 @@
       <div class="record-list">
         {{#each topGoals}}
           <a
-            href="/matches?season=all#match-{{this._id}}"
+            href="/matches?season=all_time#match-{{this._id}}"
             class="record-card record-card-link"
           >
             <span class="record-pos record-pos-{{add @index 1}}">{{add
@@ -549,6 +573,8 @@
               <span class="record-main">{{this.totalGoals}}</span>
             </div>
           </a>
+        {{else}}
+          <div class="list-empty-state">Sin partidos para mostrar el récord de más goles</div>
         {{/each}}
       </div>
     </div>
@@ -558,7 +584,7 @@
       <div class="record-list">
         {{#each bottomGoals}}
           <a
-            href="/matches?season=all#match-{{this._id}}"
+            href="/matches?season=all_time#match-{{this._id}}"
             class="record-card record-card-link"
           >
             <span class="record-pos record-pos-{{add @index 1}}">{{add @index 1}}°</span>
@@ -573,6 +599,8 @@
               <span class="record-main">{{this.totalGoals}}</span>
             </div>
           </a>
+        {{else}}
+          <div class="list-empty-state">Sin partidos para mostrar el récord de menos goles</div>
         {{/each}}
       </div>
     </div>

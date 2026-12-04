@@ -3,6 +3,7 @@ import { mock, test } from "node:test";
 import Match from "../src/models/match.model.js";
 import { getPodiumsForSeason, getTrophyLeaderboard, getTitlesByPlayer } from "../src/services/titles.service.js";
 import router from "../src/routes/trophies.routes.js";
+import { getCurrentSeason, getSeasonYears, getCompletedSeasons } from "../src/services/seasons.js";
 
 const tiedRanking = [
   { _id: "a", name: "Ana", value: 10, assists: 3, matches: 5 },
@@ -26,7 +27,7 @@ test("stats titles reuse one season query while retaining ties and medal counts"
     assert.deepEqual(await getTitlesByPlayer("2021"), {});
     assert.equal(Match.aggregate.mock.callCount(), 1);
     const all = await getTitlesByPlayer("all");
-    const seasons = new Date() >= new Date("2027-01-01") ? 3 : 2;
+    const seasons = getCompletedSeasons().length;
     assert.equal(Match.aggregate.mock.callCount(), 1 + seasons);
     assert.equal(all.a, 4 * seasons);
   } finally {
@@ -70,7 +71,8 @@ test("one season query shares totals, retaining dense podium positions and tiebr
 });
 
 test("trophies page reuses season podiums for leaderboard with and without current year", async () => {
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(getCurrentSeason());
+  const trophyYears = getSeasonYears(new Date(), { professionalOnly: true });
   const handler = router.stack[0].route.stack[0].handle;
   const calls = [];
   mock.method(Match, "aggregate", async (pipeline) => {
@@ -88,22 +90,22 @@ test("trophies page reuses season podiums for leaderboard with and without curre
       for (let year = 2024; year <= currentYear; year++) {
         if (includeCurrent === "1" || year !== currentYear) leaderboardYears.push(year);
       }
-      const expectedYears = new Set([2026, 2025, 2024, ...leaderboardYears]);
+      const expectedYears = new Set([...trophyYears, ...leaderboardYears]);
       assert.equal(calls.length, expectedYears.size, "Load each season only once");
       assert.deepEqual(new Set(calls), expectedYears);
-      assert.equal(rendered.seasons.length, 3);
+      assert.equal(rendered.seasons.length, trophyYears.length);
       assert.equal(rendered.seasons.filter((season) => season.isSelected).length, 1);
-      assert.equal(rendered.selectedSeason, 2026);
-      const steps = rendered.seasons[0].categories[0].steps;
+      assert.equal(rendered.selectedSeason, currentYear);
+      const steps = rendered.seasons.find((s) => s.isSelected).categories[0].steps;
       assert.deepEqual(steps.map((step) => step.position), [2, 1, 3]);
       assert.equal(steps[1].isShared, true);
       assert.deepEqual(steps[1].players.map((player) => player.playerId), ["a", "b"]);
-      assert.equal(steps[1].players[0].profileUrl, "/players/a?season=2026");
+      assert.equal(steps[1].players[0].profileUrl, `/players/a?season=${currentYear}`);
       assert.equal(rendered.includeCurrentSeason, includeCurrent === "1");
       assert.equal(rendered.leaderboard.length, 4);
       assert.ok(rendered.leaderboard.every((player) => player.titles === 4 * leaderboardYears.length));
     }
-    for (const [requested, expected] of [["2025", 2025], ["invalid", 2026]]) {
+    for (const [requested, expected] of [["2025", 2025], ["invalid", currentYear], [String(trophyYears[0]), trophyYears[0]]]) {
       await handler({ query: { season: requested } }, {
         render(view, data) {
           assert.equal(data.selectedSeason, expected);
