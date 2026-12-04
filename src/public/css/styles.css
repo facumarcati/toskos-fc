@@ -4816,6 +4816,9 @@ select.match-venue-input {
   align-items: center;
   gap: 3px;
 }
+.nav-link-label { display: inline-flex; align-items: center; gap: 6px; }
+.nav-section-icon { display: block; flex-shrink: 0; }
+.nav-create > .nav-create-label, .nav-register > .nav-register-label { font-size: inherit; line-height: inherit; }
 
 .nav-left > a {
   position: relative;
@@ -5021,31 +5024,39 @@ select.match-venue-input {
   border-radius: 4px;
 }
 
-@media (min-width: 1151px) and (max-width: 1300px) {
+@media (min-width: 768px) and (max-width: 1300px) {
   .navbar {
-    gap: 20px;
-    padding-inline: 24px;
+    min-height: 68px;
+    gap: 14px;
+    padding-inline: 16px;
   }
 
   .nav-left > a {
-    padding-inline: 8px;
+    display: inline-flex;
+    align-items: center;
+    align-self: stretch;
+    padding: 0 6px;
+    font-size: 11px;
   }
-
-  .nav-right {
-    gap: 12px;
-  }
-
-  .nav-account-name {
-    max-width: 65px;
-  }
-
-  .nav-wordmark small {
-    font-size: 6px;
-  }
-
+  .nav-menu { align-self: stretch; gap: 12px; }
+  .nav-left { align-self: stretch; gap: 2px; }
+  .nav-right { gap: 8px; }
+  .nav-logo { gap: 8px; }
+  .nav-wordmark { font-size: 20px; }
+  .nav-account-name, .nav-account .nav-chevron, .nav-create-label, .nav-register-label { display: none; }
+  .nav-account { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .nav-avatar { width: 36px; height: 36px; }
+  .nav-create { width: 40px; height: 40px; padding: 0; }
+  .nav-register { width: 40px; height: 40px; padding: 0; }
+  .nav-create > .nav-create-icon { font-size: 24px; }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  .nav-wordmark, .nav-register-label { display: none; }
+  .nav-logo img { width: 38px; height: 44px; }
+  .nav-register { width: 40px; height: 40px; padding: 0; }
 }
 
-@media (max-width: 1150px) {
+@media (max-width: 767px) {
   .navbar {
     min-height: 68px;
     padding: 0 24px;
@@ -5246,6 +5257,10 @@ select.match-venue-input {
     max-height: calc(100dvh - 64px);
   }
 
+}
+
+@media (max-width: 380px) {
+  .nav-link-arrow { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

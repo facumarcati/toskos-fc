@@ -52,7 +52,7 @@
 
 @keyframes club-ticker-slide { to { transform: translateX(-50%); } }
 @media (hover: hover) { .club-ticker:hover .club-ticker-track { animation-play-state: paused; } }
-@media (max-width: 1150px) {
+@media (max-width: 767px) {
   .site-header .nav-menu { max-height: calc(100dvh - 110px); }
 }
 @media (max-width: 480px) {

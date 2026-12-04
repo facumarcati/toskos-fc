@@ -57,12 +57,12 @@ function setMenuOpen(open) {
   button.setAttribute("aria-expanded", String(open));
   button.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
   // Hidden mobile links must also be removed from keyboard navigation.
-  menu.inert = window.matchMedia("(max-width: 1150px)").matches && !open;
+  menu.inert = window.matchMedia("(max-width: 767px)").matches && !open;
 }
 function toggleMenu() {
   setMenuOpen(!document.getElementById("navMenu").classList.contains("open"));
 }
-const navBreakpoint = window.matchMedia("(max-width: 1150px)");
+const navBreakpoint = window.matchMedia("(max-width: 767px)");
 setMenuOpen(false);
 navBreakpoint.addEventListener("change", () => setMenuOpen(false));
 document.addEventListener("click", (event) => {

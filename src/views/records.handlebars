@@ -124,10 +124,10 @@
   <div class="records-category {{#if (eq selectedCategory 'streaks')}}active{{/if}}" data-category="streaks">
     <div class="record-streaks-grid">
       {{> recordStreaks entries=topWinningStreaks title="Mayor racha de victorias" kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason emptyMessage="Sin rachas de victorias para mostrar"}}
-      {{> recordStreaks entries=topLosingStreaks title="Mayor racha de derrotas" kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason emptyMessage="Sin rachas de derrotas para mostrar"}}
+      {{> recordStreaks entries=currentWinningStreaks title=currentWinningStreakTitle kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-wins" emptyMessage=currentWinningStreakEmptyMessage}}
     </div>
     <div class="record-streaks-grid">
-      {{> recordStreaks entries=currentWinningStreaks title=currentWinningStreakTitle kind="wins" singular="victoria" plural="victorias seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-wins" emptyMessage=currentWinningStreakEmptyMessage}}
+      {{> recordStreaks entries=topLosingStreaks title="Mayor racha de derrotas" kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason emptyMessage="Sin rachas de derrotas para mostrar"}}
       {{> recordStreaks entries=currentLosingStreaks title=currentLosingStreakTitle kind="losses" singular="derrota" plural="derrotas seguidas" selectedSeason=selectedSeason expandable=true listId="records-current-losses" emptyMessage=currentLosingStreakEmptyMessage}}
     </div>
     <div class="record-streaks-grid">
