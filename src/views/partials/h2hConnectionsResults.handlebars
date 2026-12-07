@@ -1,0 +1,58 @@
+{{#if connections}}
+<div class="h2h-result-wrapper">
+<div id="h2h-connections-result-card" class="h2h-connections-capture">
+  <div class="h2h-connections-copy-heading" data-copy-only hidden>
+    <p class="h2h-player-name">Toskos FC · {{connectionPlayerName}}</p>
+    {{#if connectionPartnerName}}<p class="h2h-group-season">{{#if connections.received}}{{connectionPartnerName}} → {{connectionPlayerName}}{{else}}{{connectionPlayerName}} → {{connectionPartnerName}}{{/if}}</p>{{/if}}
+    <p class="h2h-group-season">{{#if (eq selectedSeason 'all_time')}}Todas las temporadas · Amateur y profesional{{else if (eq selectedSeason 'all')}}Todas las temporadas · Profesionalismo{{else}}Temporada {{selectedSeason}}{{/if}} · {{#if connections.received}}Asistencias recibidas{{else}}Asistencias dadas{{/if}}</p>
+  </div>
+<div class="h2h-connections-heading">
+  <p class="h2h-chart-description">{{#if connectionPartnerName}}{{connections.displayTotal}} asistencias de {{#if connections.received}}{{connectionPartnerName}} a {{connectionPlayerName}}{{else}}{{connectionPlayerName}} a {{connectionPartnerName}}{{/if}}{{else}}{{#if connections.received}}{{connections.detailed}} asistencias recibidas identificadas · {{connections.goals}} goles{{else}}{{connections.total}} asistencias dadas{{/if}}{{/if}}</p>
+  {{#if connections.displayTotal}}
+  <button type="button" class="btn-match-action btn-copy" data-html2canvas-ignore="true" onclick="copyH2H('h2h-connections-result-card')" title="Copiar imagen" aria-label="Copiar imagen de las conexiones">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M16 1H4C2.9 1 2 1.9 2 3v12h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+  </button>
+  {{/if}}
+</div>
+{{#if connections.displayTotal}}
+<div class="h2h-list-section h2h-connections-table" role="table" aria-label="{{#if connections.received}}Asistencias recibidas{{else}}Asistencias dadas{{/if}} de {{connectionPlayerName}}">
+  <div class="h2h-list-header" role="row">
+    <span class="col-num" role="columnheader">#</span>
+    <span role="columnheader" aria-sort="none"><button type="button" data-connection-sort="name">{{#if connections.received}}Asistidor{{else}}Jugador asistido{{/if}}</button></span>
+    <span class="h2h-col-stat" role="columnheader" aria-sort="descending"><button type="button" data-connection-sort="assists">A</button></span>
+    <span class="h2h-col-stat" role="columnheader" aria-sort="none"><button type="button" data-connection-sort="assistShare" title="{{#if connections.received}}Porcentaje de las asistencias recibidas identificadas por {{connectionPlayerName}}{{else}}Porcentaje de todas las asistencias dadas por {{connectionPlayerName}}{{/if}}">% A</button></span>
+    <span class="h2h-col-stat" role="columnheader" aria-sort="none"><button type="button" data-connection-sort="goalShare" title="{{#if connections.received}}Porcentaje de todos los goles de {{connectionPlayerName}} que fueron asistidos por este jugador{{else}}Porcentaje de todos los goles del compañero que fueron asistidos por {{connectionPlayerName}}{{/if}}">% G</button></span>
+  </div>
+  {{#each connections.rows}}
+  <div class="h2h-list-row stat-row" role="row" data-connection-row data-name="{{name}}" data-assists="{{assists}}" data-assist-share="{{assistShare}}" data-goal-share="{{goalShare}}">
+    <span class="col-num" role="cell">{{add @index 1}}</span>
+    <a href="/players/{{id}}" class="product-row-title" role="cell">{{name}}</a>
+    <span class="h2h-col-stat stat-cell cell-draw" role="cell">{{assists}}</span>
+    <span class="h2h-col-stat stat-cell cell-ga" role="cell">{{assistShare}}%</span>
+    <span class="h2h-col-stat stat-cell cell-win" role="cell">{{goalShare}}%</span>
+  </div>
+  {{/each}}
+  {{#if connections.missing}}
+  <div class="h2h-list-row stat-row h2h-connections-missing" role="row"><span class="col-num" role="cell">—</span><span class="product-row-title" role="cell">Sin detalle</span><span class="h2h-col-stat stat-cell cell-draw" role="cell">{{connections.missing}}</span><span class="h2h-col-stat stat-cell cell-ga" role="cell">{{connections.missingShare}}%</span><span class="h2h-col-stat stat-cell" role="cell">—</span></div>
+  {{/if}}
+</div>
+{{else}}
+<div class="list-empty-state">{{#if connectionPartnerName}}Sin asistencias de {{#if connections.received}}{{connectionPartnerName}} a {{connectionPlayerName}}{{else}}{{connectionPlayerName}} a {{connectionPartnerName}}{{/if}} en esta temporada{{else}}{{#if connections.received}}Sin asistencias recibidas identificadas en esta temporada{{else}}Sin asistencias dadas en esta temporada{{/if}}{{/if}}</div>
+{{/if}}
+</div>
+</div>
+{{#if connections.displayTotal}}
+<div class="stats-criteria">
+  <p class="stats-criteria-title">Cómo se calculan los porcentajes</p>
+  <ul class="stats-criteria-list">
+    <li><span class="criteria-label">% A:</span> {{#if connections.received}}Parte de las asistencias recibidas identificadas que dio cada compañero.{{else}}Parte de todas las asistencias del seleccionado que recibió cada compañero.{{/if}}</li>
+    <li><span class="criteria-label">% G:</span> {{#if connections.received}}Parte de todos los goles del seleccionado que asistió cada compañero.{{else}}Parte de todos los goles del compañero que asistió el seleccionado.{{/if}} Incluye los goles individuales en el total.</li>
+    <li>Solo partidos oficiales de la temporada seleccionada.</li>
+    {{#if connectionPartnerName}}<li>Los porcentajes conservan los totales de la temporada, aunque filtres por un compañero.</li>{{/if}}
+    {{#if connections.missing}}<li><span class="criteria-label">Sin detalle:</span> Asistencias cargadas en los totales que no tienen destinatario identificado.</li>{{/if}}
+  </ul>
+</div>
+{{/if}}
+{{else}}
+<div class="list-empty-state">Seleccioná un jugador para ver sus conexiones de gol</div>
+{{/if}}

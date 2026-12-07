@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Match from "../models/match.model.js";
 import Player from "../models/player.model.js";
 import { summarizeGroup } from "../services/h2hGroup.js";
+import { summarizeAssistConnections } from "../services/assistConnections.js";
 import { getCurrentSeason, getSeasonDateFilter } from "../services/seasons.js";
 
 const router = Router();
@@ -32,6 +33,32 @@ router.get("/", async (req, res) => {
     view = "compare",
     recordsCategory = "h2h",
   } = req.query;
+
+  if (view === "connections") {
+    const selected = players.find((p) => String(p._id) === player);
+    const partner = selected && players.find((p) => String(p._id) === req.query.partner && String(p._id) !== player);
+    const direction = req.query.direction === "received" ? "received" : "given";
+    let connections = null;
+    if (selected) {
+      const filter = { matchType: { $ne: "friendly" }, date: buildSeasonFilter(season) };
+      const matches = await Match.find(filter)
+        .select("players goalTimeline matchType")
+        .populate("players.player", "name")
+        .lean();
+      connections = summarizeAssistConnections(matches, player, direction, partner ? String(partner._id) : "");
+    }
+    const data = {
+      players, view, mode, historyMode, recordsCategory, selectedSeason: season,
+      selectedConnectionPlayer: selected ? player : "",
+      selectedConnectionPartner: partner ? String(partner._id) : "",
+      connectionPartnerName: partner?.name,
+      connectionPlayerName: selected?.name, direction, connections,
+    };
+    if (req.get("X-Requested-With") === "XMLHttpRequest") {
+      return res.render("partials/h2hConnectionsResults", { ...data, layout: false });
+    }
+    return res.render("h2h", data);
+  }
 
   if (view === "group") {
     const requested = [...new Set([].concat(req.query.groupPlayers || []))];

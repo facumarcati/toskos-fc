@@ -1,0 +1,34 @@
+<section id="connections-section" {{#unless (eq view 'connections')}}style="display:none;"{{/unless}}>
+  <form id="h2h-connections-form" action="/h2h" method="GET" class="h2h-group-filters">
+    <input type="hidden" name="view" value="connections">
+    <div class="h2h-group-controls">
+      <div>
+        <select id="h2h-connections-player" name="player" class="season-filter-select" aria-label="Jugador">
+          <option value="">Seleccionar jugador</option>
+          {{#each players}}<option value="{{_id}}" {{#if (eq (toString _id) ../selectedConnectionPlayer)}}selected{{/if}}>{{name}}</option>{{/each}}
+        </select>
+      </div>
+      <div>
+        <select id="h2h-connections-partner" name="partner" class="season-filter-select" aria-label="Compañero opcional" {{#unless selectedConnectionPlayer}}disabled{{/unless}}>
+          <option value="">Todos los compañeros</option>
+          {{#each players}}<option value="{{_id}}" {{#if (eq (toString _id) ../selectedConnectionPartner)}}selected{{/if}} {{#if (eq (toString _id) ../selectedConnectionPlayer)}}disabled{{/if}}>{{name}}</option>{{/each}}
+        </select>
+      </div>
+      <div>
+        <select id="h2h-connections-season" name="season" class="season-filter-select" aria-label="Temporada">
+          <option value="all_time" {{#if (eq selectedSeason 'all_time')}}selected{{/if}}>TODAS (AMAT + PROF)</option>
+          <option value="all" {{#if (eq selectedSeason 'all')}}selected{{/if}}>TODAS (PROFESIONALISMO)</option>
+          {{> seasonYearOptions}}
+        </select>
+      </div>
+      <button type="button" id="h2h-connections-clear" class="btn btn-secondary">Limpiar</button>
+    </div>
+    <div class="h2h-connections-modes h2h-mode-toggle">
+      <button type="button" data-connection-direction="given" class="h2h-mode-btn {{#unless (eq direction 'received')}}active{{/unless}}" aria-pressed="{{#if (eq direction 'received')}}false{{else}}true{{/if}}">Asistencias dadas</button>
+      <button type="button" data-connection-direction="received" class="h2h-mode-btn {{#if (eq direction 'received')}}active{{/if}}" aria-pressed="{{#if (eq direction 'received')}}true{{else}}false{{/if}}">Asistencias recibidas</button>
+    </div>
+    <input type="hidden" name="direction" value="{{#if (eq direction 'received')}}received{{else}}given{{/if}}">
+  </form>
+  <p id="h2h-connections-status" class="h2h-compare-status" role="status" hidden></p>
+  <div id="h2h-connections-results">{{> h2hConnectionsResults}}</div>
+</section>

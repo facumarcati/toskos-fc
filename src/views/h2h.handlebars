@@ -21,6 +21,7 @@
     Historial de jugador
   </button>
   <button type="button" class="records-tab {{#if (eq view 'group')}}active{{/if}}" data-tab="group">Grupo de jugadores</button>
+  <button type="button" class="records-tab {{#if (eq view 'connections')}}active{{/if}}" data-tab="connections">Conexiones</button>
   <a
     type="button"
     href="/h2h?view=records&season={{selectedSeason}}"
@@ -282,6 +283,7 @@
 </div>
 
 {{> h2hGroup}}
+{{> h2hConnections}}
 
 <div
   id="history-section"
@@ -586,6 +588,8 @@
       historySection.style.display = target === "history" ? "block" : "none";
       recordsSection.style.display = "none";
       document.getElementById("group-section").style.display = target === "group" ? "block" : "none";
+      document.getElementById("connections-section").style.display = target === "connections" ? "block" : "none";
+      window.dispatchEvent(new CustomEvent("h2h:section-visible", { detail: target }));
       if (target === "group") window.dispatchEvent(new Event("h2h:group-visible"));
     });
   });
@@ -603,6 +607,9 @@ async function copyH2H(cardId = "h2h-result-card") {
     onclone: (clonedDocument) => {
       clonedDocument.documentElement.style.backgroundColor = backgroundColor;
       clonedDocument.body.style.backgroundColor = backgroundColor;
+      clonedDocument.querySelectorAll("[data-copy-only]").forEach((heading) => heading.removeAttribute("hidden"));
+      const connectionsCapture = clonedDocument.getElementById("h2h-connections-result-card");
+      if (connectionsCapture) connectionsCapture.style.padding = "0 16px 16px";
     }
   });
 
@@ -627,3 +634,4 @@ async function copyH2H(cardId = "h2h-result-card") {
 <script src="/js/h2hSelectors.js"></script>
 <script src="/js/h2h.js"></script>
 <script src="/js/h2hGroup.js"></script>
+<script src="/js/h2hConnections.js"></script>

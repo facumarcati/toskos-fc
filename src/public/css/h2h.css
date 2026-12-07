@@ -90,6 +90,30 @@
 
 .h2h-balanced .h2h-list-header, .h2h-balanced .h2h-list-row { grid-template-columns: 36px minmax(0,1fr) repeat(4,48px) 56px; }
 .h2h-pair-vs { color: var(--text-muted); font-size: .8em; font-weight: 400; }
+#h2h-connections-form { gap: 20px; }
+.h2h-connections-modes { margin-top: 0; width: fit-content; max-width: 100%; }
+.h2h-connections-modes .h2h-mode-btn { font-size: 12px; }
+.h2h-connections-heading { margin-bottom: 0; }
+.h2h-connections-capture { background: var(--bg-base); padding-bottom: 1px; }
+.h2h-connections-capture .h2h-connections-heading { min-height: 60px; padding-inline: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.h2h-connections-heading .btn-copy { flex-shrink: 0; }
+.h2h-connections-copy-heading { text-align: center; padding: 20px 16px 16px; }
+.h2h-connections-copy-heading .h2h-group-season { margin-top: 8px; padding-inline: 0; }
+.h2h-connections-heading p { margin: 0; }
+.h2h-connections-table :is(.h2h-list-header, .h2h-list-row) { grid-template-columns: 36px minmax(0,1fr) 60px 80px 80px; }
+.h2h-connections-table .h2h-list-row:last-child { border-bottom: none; }
+.h2h-connections-table .product-row-title { min-width: 0; overflow-wrap: anywhere; text-decoration: none; }
+.h2h-connections-table .h2h-col-stat { font-variant-numeric: tabular-nums; }
+.h2h-connections-table [data-connection-sort] { background: none; border: none; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.h2h-connections-table [data-connection-sort]:hover { color: var(--accent); }
+.h2h-connections-table .h2h-list-header .h2h-sort-active { color: var(--accent); }
+.h2h-connections-table [data-connection-sort]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.h2h-connections-missing { color: var(--text-muted); }
+@media (max-width: 640px) {
+  .h2h-connections-table :is(.h2h-list-header, .h2h-list-row) { grid-template-columns: 20px minmax(0,1fr) 28px 48px 48px; gap: 4px; padding-inline: 10px; }
+  .h2h-connections-modes { display: flex; width: 100%; }
+  .h2h-connections-modes button { flex: 1; min-width: 0; padding: 10px 8px; white-space: normal; }
+}
 .h2h-group-filters { margin-bottom: 24px; }
 .h2h-group-controls { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; }
 .h2h-group-controls > div { flex: 1; min-width: 200px; max-width: 350px; }
